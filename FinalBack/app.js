@@ -19,10 +19,11 @@ app.use(
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use("/api/mainproducts",MainProductsRoutes)
 app.use("/api/mainproducts",MainProductsSizesRoutes)
 app.use("/api/mainproducts",MainProductsCategoryRoutes)
 app.use("/api/mainproducts",MainProductsColorRoutes)
+app.use("/api/mainproducts",MainProductsRoutes)
+
 
 ConnectDb();
 

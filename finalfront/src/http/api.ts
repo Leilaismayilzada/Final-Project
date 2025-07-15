@@ -1,0 +1,35 @@
+import axios from "axios"
+
+const Http = axios.create({
+    baseURL: "http://localhost:3000",
+    timeout: 10000,
+})
+
+export const getApi = async (url: string, params?: any) => {
+    try {
+        const response = await Http.get(url, { params })
+        return response.data
+    } catch (error) {
+        console.error("Error fetching data:", error)
+        throw error
+    }
+}
+export const postApi = async (url: string, data: any) => {
+    try {
+        const response = await Http.post(url, data)
+        return response.data
+    } catch (error) {
+        console.error("Error posting data:", error)
+        throw error
+    }
+}
+
+export const deleteApi = async (url: string, id: string) => {
+    try {
+        const response = await Http.delete(`${url}/${id}`)
+        return response.data
+    } catch (error) {
+        console.error("Error deleting data:", error)
+        throw error
+    }
+}

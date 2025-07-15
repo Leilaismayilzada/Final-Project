@@ -1,37 +1,38 @@
 const mongoose = require("mongoose");
 
 const productSchema = new mongoose.Schema({
-  name: {
+  description: {
     type: String,
     required: true,
   },
-  count: {
-    type: Number,
-    required: true,
+
+  imageUrl: {
+    type: String,
+  },
+  hoverImgUrl: {
+    type: String,
   },
   price: {
     type: Number,
     required: true,
   },
-  description: {
-    type: String,
-    required: true,
+  discountPrice: {
+    type: Number,
+    required: false,
   },
-  imageUrl: {
-    type: String,
-  },
-  colorId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "productColor",
-  },
-  sizeId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "productSize",
-  },
-  categoryId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "productCategory",
-  },
+  //,
+  // colorId: {
+  //   type: mongoose.Schema.Types.ObjectId,
+  //   ref: "productColor",
+  // },
+  // sizeId: {
+  //   type: mongoose.Schema.Types.ObjectId,
+  //   ref: "productSize",
+  // },
+  // categoryId: {
+  //   type: mongoose.Schema.Types.ObjectId,
+  //   ref: "productCategory",
+  // },
 });
 
 module.exports = mongoose.model("products", productSchema);
