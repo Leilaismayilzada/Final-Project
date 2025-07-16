@@ -80,7 +80,7 @@ const createProductController = async (req, res) => {
     }
 
     const newProduct = new productSchema({
-      name,
+      names,
       code,
       description,
       price,

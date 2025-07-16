@@ -33,9 +33,8 @@ const Header = () => {
     </div>
   </div>
 <div className="group relative cursor-pointer">
-  <span className="hover:text-black">Shop</span>
+  <Link href="/shop" className="hover:text-black">Shop</Link>
   <div className="absolute left-0 top-full w-screen bg-white shadow-xl hidden group-hover:flex justify-between px-16 py-10 z-50">
-    {/* Column 1: Layout */}
     <div>
       <h4 className="text-base font-semibold mb-4">Layout</h4>
       <ul className="space-y-1 text-sm text-gray-600">
