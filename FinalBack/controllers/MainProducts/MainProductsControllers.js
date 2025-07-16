@@ -1,10 +1,12 @@
+const mongoose = require("mongoose");
 const productSchema = require("../../Schema/MainProductsSchema/MainProductsSchema");
 const productSizeSchema = require("../../Schema/MainProductsSchema/MainProductsSizes");
 const productCategorySchema = require("../../Schema/MainProductsSchema/MainProductsCategory");
 const colorSchema = require("../../Schema/MainProductsSchema/MainProductsColors");
 const productVariantSchema = require("../../Schema/MainProductsSchema/ProductVariant");
-const mongoose = require("mongoose");
 
+
+// GET all products with variants + color + size + category
 const getProductController = async (req, res) => {
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
@@ -14,32 +16,74 @@ const getProductController = async (req, res) => {
     const pipeline = [
       {
         $lookup: {
-          from: "productvariants", // collection adı (MongoDB-də lowercase və plural olma ehtimalı)
+          from: "productvariants",
           localField: "_id",
           foreignField: "productId",
-          as: "variants"
-        }
+          as: "variants",
+        },
+      },
+      {
+        $unwind: { path: "$variants", preserveNullAndEmptyArrays: true },
+      },
+      {
+        $lookup: {
+          from: "productcolors",
+          localField: "variants.colorId",
+          foreignField: "_id",
+          as: "variants.color",
+        },
+      },
+      {
+        $unwind: { path: "$variants.color", preserveNullAndEmptyArrays: true },
+      },
+      {
+        $lookup: {
+          from: "productsizes",
+          localField: "variants.sizeId",
+          foreignField: "_id",
+          as: "variants.size",
+        },
+      },
+      {
+        $unwind: { path: "$variants.size", preserveNullAndEmptyArrays: true },
       },
       {
         $lookup: {
           from: "productcategories",
           localField: "categoryId",
           foreignField: "_id",
-          as: "category"
-        }
+          as: "category",
+        },
       },
       {
-        $unwind: { path: "$category", preserveNullAndEmptyArrays: true }
+        $unwind: { path: "$category", preserveNullAndEmptyArrays: true },
       },
+      { $sort: { createdAt: -1 } },
+      { $skip: skip },
+      { $limit: limit },
       {
-        $sort: { createdAt: -1 }
+        $group: {
+          _id: "$_id",
+          name: { $first: "$name" },
+          description: { $first: "$description" },
+          descriptionAlt: { $first: "$descriptionAlt" },
+          descriptionModel: { $first: "$descriptionModel" },
+          imageUrl: { $first: "$imageUrl" },
+          hoverImgUrl: { $first: "$hoverImgUrl" },
+          price: { $first: "$price" },
+          discountPrice: { $first: "$discountPrice" },
+          category: { $first: "$category" },
+          variants: {
+            $push: {
+              imageUrl: "$variants.imageUrl",
+              hoverImgUrl: "$variants.hoverImgUrl",
+              stock: "$variants.stock",
+              color: "$variants.color",
+              size: "$variants.size",
+            },
+          },
+        },
       },
-      {
-        $skip: skip
-      },
-      {
-        $limit: limit
-      }
     ];
 
     const products = await productSchema.aggregate(pipeline);
@@ -50,27 +94,30 @@ const getProductController = async (req, res) => {
       total: Math.ceil(total / limit),
       page,
       limit,
-      message: "Products fetched successfully"
+      message: "Products fetched successfully",
     });
   } catch (error) {
     res.status(500).json({
       message: "Error fetching products",
-      error: error.message
+      error: error.message,
     });
   }
 };
 
+
+// CREATE product + variants
 const createProductController = async (req, res) => {
   const {
     name,
-    code,
     description,
+    descriptionAlt,
+    descriptionModel,
     imageUrl,
+    hoverImgUrl,
     price,
     discountPrice,
-    hoverImgUrl,
     categoryId,
-    variants, 
+    variants,
   } = req.body;
 
   try {
@@ -80,14 +127,15 @@ const createProductController = async (req, res) => {
     }
 
     const newProduct = new productSchema({
-      names,
-      code,
+      name,
       description,
+      descriptionAlt,
+      descriptionModel,
       price,
       discountPrice,
       imageUrl,
       hoverImgUrl,
-      categoryId: productCategory._id,
+      categoryId,
     });
 
     await newProduct.save();
@@ -95,7 +143,9 @@ const createProductController = async (req, res) => {
     const createdVariants = [];
 
     for (const variant of variants) {
-      const { colorId, sizeId, price, discountPrice, imageUrl, hoverImgUrl, stock } = variant;
+      const { colorId, sizeId, imageUrl, hoverImgUrl, stock } = variant;
+
+      if (!colorId || !sizeId || !stock) continue;
 
       const color = await colorSchema.findById(colorId);
       const size = await productSizeSchema.findById(sizeId);
@@ -109,12 +159,14 @@ const createProductController = async (req, res) => {
         imageUrl,
         hoverImgUrl,
         stock,
-        description,
-        categoryId: productCategory._id,
       });
 
-      await newVariant.save();
-      createdVariants.push(newVariant);
+      try {
+        await newVariant.save();
+        createdVariants.push(newVariant);
+      } catch (variantErr) {
+        console.error("Variant creation failed:", variantErr.message);
+      }
     }
 
     res.status(201).json({
@@ -132,18 +184,31 @@ const createProductController = async (req, res) => {
   }
 };
 
+
+// DELETE product by ID
 const deleteProductController = async (req, res) => {
   const { id } = req.params;
-  const deleteProduct = await productSchema.findByIdAndDelete(id);
-  if (deleteProduct) {
+  try {
+    const deleteProduct = await productSchema.findByIdAndDelete(id);
+    if (!deleteProduct) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+    await productVariantSchema.deleteMany({ productId: id });
+
     return res.status(200).json({
       data: deleteProduct,
-      message: "Product delete is success",
+      message: "Product and its variants deleted successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error deleting product",
+      error: error.message,
     });
   }
 };
 
 
+// GET products filtered by colorId
 const getProductsByVariantColor = async (req, res) => {
   const { colorId } = req.params;
   const page = parseInt(req.query.page) || 1;
@@ -161,20 +226,16 @@ const getProductsByVariantColor = async (req, res) => {
           from: "productvariants",
           localField: "_id",
           foreignField: "productId",
-          as: "variants"
-        }
+          as: "variants",
+        },
       },
       {
         $match: {
-          "variants.colorId": mongoose.Types.ObjectId.createFromHexString(colorId)
-        }
+          "variants.colorId": new mongoose.Types.ObjectId(colorId),
+        },
       },
-      {
-        $skip: skip
-      },
-      {
-        $limit: limit
-      }
+      { $skip: skip },
+      { $limit: limit },
     ];
 
     const products = await productSchema.aggregate(pipeline);
@@ -185,17 +246,17 @@ const getProductsByVariantColor = async (req, res) => {
           from: "productvariants",
           localField: "_id",
           foreignField: "productId",
-          as: "variants"
-        }
+          as: "variants",
+        },
       },
       {
         $match: {
-          "variants.colorId": mongoose.Types.ObjectId.createFromHexString(colorId)
-        }
+          "variants.colorId": new mongoose.Types.ObjectId(colorId),
+        },
       },
       {
-        $count: "count"
-      }
+        $count: "count",
+      },
     ]);
 
     const totalCount = total[0]?.count || 0;
@@ -205,13 +266,21 @@ const getProductsByVariantColor = async (req, res) => {
       total: Math.ceil(totalCount / limit),
       page,
       limit,
-      message: "Filtered products by variant color"
+      message: "Filtered products by variant color",
     });
   } catch (error) {
     res.status(500).json({
       message: "Error fetching filtered products",
-      error: error.message
+      error: error.message,
     });
   }
 };
-module.exports = { getProductController, createProductController ,deleteProductController,getProductsByVariantColor};
+
+
+// EXPORT ALL
+module.exports = {
+  getProductController,
+  createProductController,
+  deleteProductController,
+  getProductsByVariantColor,
+};
