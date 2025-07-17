@@ -1,149 +1,232 @@
-// "use client";
+"use client";
 
-// import { QUERY_KEYS_PRODUCTS } from "@/http/queryKeys";
-// import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-// import { Plus } from "lucide-react";
-// import React, { useState } from "react";
-// import { createApiData, getApi } from "@/http/api";
-// import CustomDialog from "../Dialog";
-// import { toast } from "sonner"; // və ya "react-hot-toast"
+import React, { useState } from "react";
+import { createApiData, getApi, editApuDataById, deleteApi } from "@/http/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
+import CustomDialog from "../Dialog";
+import { QUERY_KEYS_PRODUCTS } from "@/http/queryKeys";
+import LoadingApiData from "../Loading/Isloading";
+import { toast } from "sonner";
 
-// // Type for form input
-// type ProductCategoryForm = {
-//   name: string;
-// };
+const AdminProductCategory = () => {
+  const queryClient = useQueryClient();
+  const [openDialog, setOpenDialog] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [form, setForm] = useState({ name: "", code: "" });
 
-// type CreateCategoryResponse = {
-//   message: string;
-// };
+  const { data: productCategoryData, isLoading } = useQuery({
+    queryKey: [QUERY_KEYS_PRODUCTS.getProductsCategories],
+    queryFn: () => getApi("api/mainproducts/category"),
+  });
 
-// const AdminProductCategory = () => {
-//   const [openSizeAddModal, setOpenSizeAddModal] = useState(false);
-//   const queryClient = useQueryClient();
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
-//   const { data: productCategoryData, isLoading: productCategoryLoading } =
-//     useQuery({
-//       queryKey: [QUERY_KEYS_PRODUCTS.getProductsCategories],
-//       queryFn: () => getApi("api/mainproducts/category"),
-//     });
+  const resetForm = () => {
+    setForm({ name: "", code: "" });
+    setEditId(null);
+    setIsEditing(false);
+  };
 
-//   const [form, setForm] = useState<ProductCategoryForm>({ name: "" });
+  const createCategoryMutation = useMutation({
+    mutationKey: [QUERY_KEYS_PRODUCTS.createProductCategory],
+    mutationFn: (data: any) =>
+      createApiData("api/mainproducts/category/create", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS_PRODUCTS.getProductsCategories],
+      });
+      setOpenDialog(false);
+      resetForm();
+      toast.success("Category created successfully");
+    },
+    onError: () => toast.error("Failed to create category"),
+  });
 
-//   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-//     setForm({ ...form, [e.target.name]: e.target.value });
-//   };
+  const updateCategoryMutation = useMutation({
+    mutationKey: ["updateProductCategory"],
+    mutationFn: (data: any) =>
+      editApuDataById("api/mainproducts/category/update", data._id, {
+        name: data.name,
+        code: data.code,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS_PRODUCTS.getProductsCategories],
+      });
+      setOpenDialog(false);
+      resetForm();
+      toast.success("Category updated successfully");
+    },
+    onError: () => toast.error("Failed to update category"),
+  });
 
-//   const { mutate, isPending } = useMutation<
-//     CreateCategoryResponse,
-//     Error,
-//     ProductCategoryForm
-//   >({
-//     mutationKey: [QUERY_KEYS_PRODUCTS.createProductCategory],
-//     mutationFn: (data) => createApiData("api/mainproducts/category", data),
-//     onSuccess: () => {
-//       queryClient.invalidateQueries({
-//         queryKey: [QUERY_KEYS_PRODUCTS.getProductsCategories],
-//       });
-//       setOpenSizeAddModal(false);
-//     },
-//     onError: (err: any) => {
-//       console.error("API ERROR:", err);
-//       toast.error(err?.response?.data?.message || "Create failed ❌");
-//     },
-//     onSettled: () => {
-//       setForm({ name: "" });
-//     },
-//   });
+  const deleteCategoryMutation = useMutation({
+    mutationKey: ["deleteProductCategory"],
+    mutationFn: (id: string) => deleteApi("api/mainproducts/category", id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS_PRODUCTS.getProductsCategories],
+      });
+      toast.success("Category deleted successfully");
+    },
+    onError: () => toast.error("Failed to delete category"),
+  });
 
-//   return (
-//     <div className="p-6 dark:bg-gray-950 min-h-screen transition-colors duration-300">
-//       <div className="flex justify-between items-center mb-6">
-//         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-//           Product Categories
-//         </h2>
-//         <button
-//           onClick={() => setOpenSizeAddModal(true)}
-//           className="bg-indigo-700 hover:bg-indigo-800 flex items-center gap-2 text-white px-4 py-2 rounded-xl transition"
-//         >
-//           <Plus size={16} />
-//           Add Category
-//         </button>
-//       </div>
+  const handleEdit = (category: any) => {
+    setForm({ name: category.name, code: category.code });
+    setEditId(category._id);
+    setIsEditing(true);
+    setOpenDialog(true);
+  };
 
-//       {/* Table */}
-//       <div className="overflow-x-auto rounded-xl border dark:border-gray-700">
-//         <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-//           <thead className="bg-gray-50 dark:bg-gray-800">
-//             <tr>
-//               <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-//                 Name
-//               </th>
-//               <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-//                 Actions
-//               </th>
-//             </tr>
-//           </thead>
-//           <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
-//             {productCategoryData?.data?.map((data: any, index: number) => (
-//               <tr key={index}>
-//                 <td className="px-6 py-4 text-sm text-gray-900 dark:text-gray-200">
-//                   {data?.name}
-//                 </td>
-//                 <td className="px-6 py-4 text-sm font-medium">
-//                   <a
-//                     href="#"
-//                     className="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
-//                   >
-//                     Edit
-//                   </a>
-//                   <a
-//                     href="#"
-//                     className="ml-4 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
-//                   >
-//                     Delete
-//                   </a>
-//                 </td>
-//               </tr>
-//             ))}
-//           </tbody>
-//         </table>
-//       </div>
+  const handleDelete = (id: string) => {
+    if (confirm("Are you sure you want to delete this category?")) {
+      deleteCategoryMutation.mutate(id);
+    }
+  };
 
-//       {/* Add Category Dialog */}
-//       <CustomDialog
-//         open={openSizeAddModal}
-//         setOpen={setOpenSizeAddModal}
-//         header="Add New Product Category"
-//       >
-//         <form
-//           onSubmit={(e) => {
-//             e.preventDefault();
-//             mutate(form);
-//           }}
-//           className="space-y-4"
-//         >
-//           <input
-//             type="text"
-//             value={form.name}
-//             onChange={handleChange}
-//             name="name"
-//             placeholder="Category name"
-//             className="w-full p-2 rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-//             required
-//           />
-//           <div className="flex justify-end">
-//             <button
-//               type="submit"
-//               disabled={isPending}
-//               className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-md px-4 py-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
-//             >
-//               {isPending ? "Loading..." : "Add Category"}
-//             </button>
-//           </div>
-//         </form>
-//       </CustomDialog>
-//     </div>
-//   );
-// };
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.code.trim()) {
+      toast.error("Fill all fields");
+      return;
+    }
 
-// export default AdminProductCategory;
+    if (isEditing && editId) {
+      updateCategoryMutation.mutate({ ...form, _id: editId });
+    } else {
+      createCategoryMutation.mutate(form);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex w-full items-center justify-center">
+        <LoadingApiData />
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full px-30 py-10 ml-20">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-semibold dark:text-white">
+          Product Categories
+        </h1>
+        <button
+          onClick={() => {
+            setOpenDialog(true);
+            resetForm();
+          }}
+          className="bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-2 px-4 py-2 rounded-lg shadow"
+        >
+          <Plus size={18} />
+          Add Category
+        </button>
+      </div>
+      <div className="overflow-x-auto shadow rounded-lg border border-gray-200 dark:border-gray-700">
+        <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+          <thead className="bg-gray-100 dark:bg-gray-800">
+            <tr>
+              <th className="px-6 py-3 text-left text-sm font-semibold">
+                Name
+              </th>
+              <th className="px-6 py-3 text-left text-sm font-semibold">
+                Code
+              </th>
+              <th className="px-6 py-3 text-left text-sm font-semibold">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
+            {productCategoryData?.data?.map((data: any) => (
+              <tr key={data._id}>
+                <td className="px-6 py-4">{data?.name}</td>
+                <td className="px-6 py-4">{data?.code}</td>
+                <td className="px-6 py-4">
+                  <button
+                    onClick={() => handleEdit(data)}
+                    className="text-indigo-600 hover:text-indigo-800"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDelete(data._id)}
+                    className="ml-4 text-red-600 hover:text-red-800"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <CustomDialog
+        open={openDialog}
+        setOpen={(val) => {
+          setOpenDialog(val);
+          if (!val) resetForm();
+        }}
+        header={
+          isEditing ? "Edit Product Category" : "Add New Product Category"
+        }
+      >
+        <form onSubmit={handleSubmit}>
+          <div className="mb-4">
+            <label className="block mb-1 text-sm font-medium">
+              Category Name
+            </label>
+            <input
+              type="text"
+              value={form.name}
+              onChange={handleChange}
+              name="name"
+              placeholder="e.g. Men"
+              className="border rounded-md p-2 w-full"
+            />
+          </div>
+          <div className="mb-4">
+            <label className="block mb-1 text-sm font-medium">
+              Category Code
+            </label>
+            <input
+              type="text"
+              name="code"
+              onChange={handleChange}
+              value={form.code}
+              placeholder="e.g. 1"
+              className="border rounded-md p-2 w-full"
+            />
+          </div>
+          <div className="mt-6 flex justify-end">
+            <button
+              type="submit"
+              disabled={
+                createCategoryMutation.isPending ||
+                updateCategoryMutation.isPending
+              }
+              className="bg-indigo-600 text-white px-5 py-2 rounded-lg disabled:opacity-50"
+            >
+              {isEditing
+                ? updateCategoryMutation.isPending
+                  ? "Updating..."
+                  : "Update Category"
+                : createCategoryMutation.isPending
+                ? "Creating..."
+                : "Add Category"}
+            </button>
+          </div>
+        </form>
+      </CustomDialog>
+    </div>
+  );
+};
+
+export default AdminProductCategory;

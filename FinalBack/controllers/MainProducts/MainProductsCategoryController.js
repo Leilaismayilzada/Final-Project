@@ -29,4 +29,36 @@ const createCategory = (req, res) => {
   }
 };
 
-module.exports = { getCategoryContorller, createCategory };
+const deleteCategoryController = async (req, res) => {
+  const { id } = req.params;
+  const deleteCategory = await productCategorySchema.findByIdAndDelete(id);
+  if (deleteCategory) {
+    return res.status(200).json({
+      data: deleteCategory,
+      message: "Category deleted successfully",
+    });
+  }
+  return res.status(404).json({ message: "Category not found" });
+};
+
+const updateCategoryController = async (req, res) => {
+  const { id } = req.params;
+  const { name, code } = req.body;
+
+  try {
+    const updatedCategory = await productCategorySchema.findByIdAndUpdate(
+      id,
+      { name, code },
+      { new: true }
+    );
+    if (!updatedCategory) {
+      return res.status(404).json({ message: "Category not found" });
+    }
+    res.status(200).json({ data: updatedCategory });
+  } catch (err) {
+    res.status(500).json({ message: "Update failed", error: err.message });
+  }
+};
+
+
+module.exports = { getCategoryContorller, createCategory,deleteCategoryController,updateCategoryController };

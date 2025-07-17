@@ -15,12 +15,12 @@ export const getApi = async (url: string, params?: any) => {
   }
 };
 
-export const postApi = async (url: string, data: any) => {
+export const createApiData = async (url: string, payload: any) => {
   try {
-    const response = await Http.post(url, data);
+    const response = await Http.post(url, payload);
     return response.data;
   } catch (error) {
-    console.error("Error posting data:", error);
+    console.error("Create API error:", error);
     throw error;
   }
 };
@@ -35,12 +35,16 @@ export const deleteApi = async (url: string, id: string) => {
   }
 };
 
-export const createApiData = async (url: string, payload: any) => {
-    try {
-      const response = await Http.post(url, payload);
-      return response.data;
-    } catch (error) {
-      console.error("Create API error:", error);
-      throw error;
-    }
-  };
+export const editApuDataById = async (
+  url: string,
+  id: string | number,
+  payload: any
+) => {
+  try {
+    const res = await Http.put(`${url}/${id}`, payload);
+    return res.data;
+  } catch (error) {
+    console.error("Update API error:", error);
+    throw error;
+  }
+};

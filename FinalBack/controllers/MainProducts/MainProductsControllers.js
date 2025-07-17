@@ -109,8 +109,6 @@ const getProductController = async (req, res) => {
 const createProductController = async (req, res) => {
   const {
     name,
-    description,
-    descriptionAlt,
     descriptionModel,
     imageUrl,
     hoverImgUrl,
@@ -185,7 +183,6 @@ const createProductController = async (req, res) => {
 };
 
 
-// DELETE product by ID
 const deleteProductController = async (req, res) => {
   const { id } = req.params;
   try {
@@ -208,7 +205,6 @@ const deleteProductController = async (req, res) => {
 };
 
 
-// GET products filtered by colorId
 const getProductsByVariantColor = async (req, res) => {
   const { colorId } = req.params;
   const page = parseInt(req.query.page) || 1;

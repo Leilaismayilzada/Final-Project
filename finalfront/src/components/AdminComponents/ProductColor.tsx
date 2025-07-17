@@ -1,87 +1,176 @@
 "use client";
-import { QUERY_KEYS_PRODUCTS } from "@/http/queryKeys";
+
+import React, { useState } from "react";
+import { createApiData, getApi, editApuDataById, deleteApi } from "@/http/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
-import React, { useState } from "react";
-import { createApiData, getApi } from "@/http/api";
 import CustomDialog from "../Dialog";
+import { QUERY_KEYS_PRODUCTS } from "@/http/queryKeys";
+import LoadingApiData from "../Loading/Isloading";
+import { toast } from "sonner";
 
 const AdminProductColor = () => {
-  const [openSizeAddModal, setOpenSizeAddModal] = useState(false);
   const queryClient = useQueryClient();
+  const [openDialog, setOpenDialog] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [form, setForm] = useState({ name: "", code: "" });
 
-  const { data: productSizeData, isLoading: productSizeIsLoading } = useQuery({
-    queryKey: [QUERY_KEYS_PRODUCTS.getProductsSizes],
+  const { data: productColorData, isLoading } = useQuery({
+    queryKey: [QUERY_KEYS_PRODUCTS.getProductsColors],
     queryFn: () => getApi("api/mainproducts/colors"),
   });
-
-  const [form, setForm] = useState({ name: "" });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const { mutate, isPending } = useMutation({
-    mutationKey: [QUERY_KEYS_PRODUCTS.createProductSize],
-    mutationFn: (data) => createApiData("api/products/size/create", data),
+  const resetForm = () => {
+    setForm({ name: "", code: "" });
+    setEditId(null);
+    setIsEditing(false);
+  };
+
+  const createColorMutation = useMutation({
+    mutationKey: [QUERY_KEYS_PRODUCTS.createProductColor],
+    mutationFn: (data: any) =>
+      createApiData("api/mainproducts/color/create", data),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS_PRODUCTS.getProductsSizes],
+        queryKey: [QUERY_KEYS_PRODUCTS.getProductsColors],
       });
-      setOpenSizeAddModal(false);
+      setOpenDialog(false);
+      resetForm();
+      toast.success("Color created successfully");
     },
-    onSettled: () => {
-      setForm({ name: "" });
-    },
+    onError: () => toast.error("Failed to create color"),
   });
 
+  const updateColorMutation = useMutation({
+    mutationKey: ["updateProductColor"],
+    mutationFn: (data: any) =>
+      editApuDataById("api/mainproducts/color/update", data._id, {
+        name: data.name,
+        code: data.code,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS_PRODUCTS.getProductsColors],
+      });
+      setOpenDialog(false);
+      resetForm();
+      toast.success("Color updated successfully");
+    },
+    onError: () => toast.error("Failed to update color"),
+  });
+
+  const deleteColorMutation = useMutation({
+    mutationKey: ["deleteProductColor"],
+    mutationFn: (id: string) => deleteApi("api/mainproducts/color", id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS_PRODUCTS.getProductsColors],
+      });
+      toast.success("Color deleted successfully");
+    },
+    onError: () => toast.error("Failed to delete color"),
+  });
+
+  const handleEdit = (color: any) => {
+    setForm({ name: color.name, code: color.code });
+    setEditId(color._id);
+    setIsEditing(true);
+    setOpenDialog(true);
+  };
+
+  const handleDelete = (id: string) => {
+    if (confirm("Are you sure you want to delete this color?")) {
+      deleteColorMutation.mutate(id);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.code.trim()) {
+      toast.error("Fill all fields");
+      return;
+    }
+
+    if (isEditing && editId) {
+      updateColorMutation.mutate({ ...form, _id: editId });
+    } else {
+      createColorMutation.mutate(form);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex w-full items-center justify-center">
+        <LoadingApiData />
+      </div>
+    );
+  }
+
   return (
-    <div className="p-6 dark:bg-gray-950 min-h-screen transition-colors duration-300">
+    <div className="w-full px-30 py-10 ml-20">
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-          Product Sizes
-        </h2>
+        <h1 className="text-2xl font-semibold dark:text-white">
+          Product Colors
+        </h1>
         <button
-          onClick={() => setOpenSizeAddModal(true)}
-          className="bg-indigo-700 hover:bg-indigo-800 flex items-center gap-2 text-white px-4 py-2 rounded-xl transition"
+          onClick={() => {
+            setOpenDialog(true);
+            resetForm();
+          }}
+          className="bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-2 px-4 py-2 rounded-lg shadow"
         >
-          <Plus size={16} />
-          Add Size
+          <Plus size={18} />
+          Add Color
         </button>
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto rounded-xl border dark:border-gray-700">
+      <div className="overflow-x-auto shadow rounded-lg border border-gray-200 dark:border-gray-700">
         <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-          <thead className="bg-gray-50 dark:bg-gray-800">
+          <thead className="bg-gray-100 dark:bg-gray-800">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-sm font-semibold">
                 Name
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-sm font-semibold">
+                Color
+              </th>
+              <th className="px-6 py-3 text-left text-sm font-semibold">
                 Actions
               </th>
             </tr>
           </thead>
           <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
-            {productSizeData?.data?.map((data: any, index: number) => (
-              <tr key={index}>
-                <td className="px-6 py-4 text-sm text-gray-900 dark:text-gray-200">
-                  {data?.name}
+            {productColorData?.data?.map((data: any) => (
+              <tr key={data._id}>
+                <td className="px-6 py-4">{data?.name}</td>
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-2">
+                    <div
+                      className="w-5 h-5 rounded-full border border-gray-400"
+                      style={{ backgroundColor: data?.code }}
+                      title={data?.code}
+                    ></div>
+                    <span>{data?.code}</span>
+                  </div>
                 </td>
-                <td className="px-6 py-4 text-sm font-medium">
-                  <a
-                    href="#"
-                    className="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                <td className="px-6 py-4">
+                  <button
+                    onClick={() => handleEdit(data)}
+                    className="text-indigo-600 hover:text-indigo-800"
                   >
                     Edit
-                  </a>
-                  <a
-                    href="#"
-                    className="ml-4 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                  </button>
+                  <button
+                    onClick={() => handleDelete(data._id)}
+                    className="ml-4 text-red-600 hover:text-red-800"
                   >
                     Delete
-                  </a>
+                  </button>
                 </td>
               </tr>
             ))}
@@ -89,34 +178,52 @@ const AdminProductColor = () => {
         </table>
       </div>
 
-      {/* Add Size Dialog */}
+      {/* Dialog */}
       <CustomDialog
-        open={openSizeAddModal}
-        setOpen={setOpenSizeAddModal}
-        header="Add new Product Size"
+        open={openDialog}
+        setOpen={(val) => {
+          setOpenDialog(val);
+          if (!val) resetForm();
+        }}
+        header={isEditing ? "Edit Product Color" : "Add New Product Color"}
       >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            mutate(form);
-          }}
-          className="space-y-4"
-        >
-          <input
-            type="text"
-            value={form.name}
-            onChange={handleChange}
-            name="name"
-            placeholder="Size name"
-            className="w-full p-2 rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-            required
-          />
-          <div className="flex justify-end">
+        <form onSubmit={handleSubmit}>
+          <div className="mb-4">
+            <label className="block mb-1 text-sm font-medium">Color Name</label>
+            <input
+              type="text"
+              value={form.name}
+              onChange={handleChange}
+              name="name"
+              placeholder="e.g. White"
+              className="border rounded-md p-2 w-full"
+            />
+          </div>
+          <div className="mb-4">
+            <label className="block mb-1 text-sm font-medium">Color Code</label>
+            <input
+              type="text"
+              name="code"
+              onChange={handleChange}
+              value={form.code}
+              placeholder="e.g. #ffffff"
+              className="border rounded-md p-2 w-full"
+            />
+          </div>
+          <div className="mt-6 flex justify-end">
             <button
-              disabled={isPending}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-md px-4 py-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={
+                createColorMutation.isPending || updateColorMutation.isPending
+              }
+              className="bg-indigo-600 text-white px-5 py-2 rounded-lg disabled:opacity-50"
             >
-              {isPending ? "Loading..." : "Add Size"}
+              {isEditing
+                ? updateColorMutation.isPending
+                  ? "Updating..."
+                  : "Update Color"
+                : createColorMutation.isPending
+                ? "Creating..."
+                : "Add Color"}
             </button>
           </div>
         </form>

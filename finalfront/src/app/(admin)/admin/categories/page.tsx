@@ -1,11 +1,12 @@
-// import AdminProductCategory from "@/components/AdminComponents/ProductCategory";
-// import React from "react";
+import AdminProductsCategoriesTable from "@/components/AdminComponents/ProductCategory";
+import React from "react";
 
-// const AdminCategoryPage = () => {
-//   return (
-//     <div>
-//       <AdminProductCategory />
-//     </div>
-//   );
+const AdminCategoryPage = () => {
+  return (
+    <div>
+      <AdminProductsCategoriesTable />
+    </div>
+  );
+};
 
-// export default AdminCategoryPage;
+export default AdminCategoryPage;

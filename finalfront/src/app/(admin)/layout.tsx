@@ -5,6 +5,7 @@ import MainLayout from "@/featured/Layout/MainLayout";
 import { QueryProvider } from "@/provider/provider";
 import { AdminSidebar } from "@/featured/Layout/AdminSideBar";
 import { ThemeProvider } from "next-themes";
+import { Toaster } from "sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,6 +38,8 @@ export default function RootLayout({
             <AdminSidebar>{children}</AdminSidebar>
           </ThemeProvider>
         </QueryProvider>
+
+        <Toaster richColors position="top-right" />
       </body>
     </html>
   );

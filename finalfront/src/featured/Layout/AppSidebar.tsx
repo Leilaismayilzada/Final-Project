@@ -12,7 +12,7 @@ import {
   Sun,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -38,16 +38,28 @@ export function AppSidebar() {
   const { setTheme, theme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
 
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    // Açıq qalması üçün submenu auto açılır əgər alt route-dadırsa
+    if (
+      pathname?.startsWith("/admin/colors") ||
+      pathname?.startsWith("/admin/sizes") ||
+      pathname?.startsWith("/admin/categories") ||
+      pathname === "/admin/products"
+    ) {
+      setOpenProducts(true);
+    }
+  }, [pathname]);
 
   return (
     <aside
       className={clsx(
         "w-[270px] min-h-screen fixed left-0 top-0 z-50 text-white shadow-2xl p-5 overflow-y-auto transition-colors duration-300",
         theme === "dark"
-          ? "bg-[#2f0c3a]" // Dark mode: Tünd bənövşəyi
-          : "bg-gradient-to-b from-[#872b8c] to-[#cf71cf]" // Light mode: Gradient
+          ? "bg-[#2f0c3a]"
+          : "bg-gradient-to-b from-[#872b8c] to-[#cf71cf]"
       )}
     >
       <div className="absolute inset-x-0 top-0 h-[180px] bg-[url('/admin-bg.jpg')] bg-cover bg-center rounded-b-3xl shadow-lg" />
@@ -77,19 +89,23 @@ export function AppSidebar() {
         </button>
       </div>
 
-      {/* Navigation */}
+      {/* Menu */}
       <nav className="mt-6 px-2 space-y-2 relative z-10">
         {menuItems.map((item) => (
           <div key={item.title}>
             {item.children ? (
               <>
                 <button
-                  onClick={() => setOpenProducts(!openProducts)}
+                  onClick={() => {
+                    setOpenProducts((prev) => !prev);
+                    router.push("/admin/products");
+                  }}
                   className={clsx(
                     "flex items-center justify-between w-full px-4 py-3 rounded-lg transition-all",
                     pathname?.startsWith("/admin/colors") ||
                       pathname?.startsWith("/admin/sizes") ||
-                      pathname?.startsWith("/admin/categories")
+                      pathname?.startsWith("/admin/categories") ||
+                      pathname === "/admin/products"
                       ? "bg-white/10"
                       : "hover:bg-white/10"
                   )}
