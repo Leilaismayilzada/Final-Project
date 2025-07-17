@@ -13,9 +13,7 @@ export async function AdminSidebar({
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <AppSidebar />
-      <main className="ml-[300px] p-4 transition-all duration-300">
-        {children}
-      </main>
+      <main className="ml-[270px] transition-all duration-300">{children}</main>
     </SidebarProvider>
   );
 }
