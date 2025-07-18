@@ -105,10 +105,11 @@ const getProductController = async (req, res) => {
 };
 
 
-// CREATE product + variants
 const createProductController = async (req, res) => {
   const {
     name,
+    description,
+    descriptionAlt,
     descriptionModel,
     imageUrl,
     hoverImgUrl,
@@ -143,7 +144,7 @@ const createProductController = async (req, res) => {
     for (const variant of variants) {
       const { colorId, sizeId, imageUrl, hoverImgUrl, stock } = variant;
 
-      if (!colorId || !sizeId || !stock) continue;
+      if (!colorId || !sizeId || stock === undefined || stock === null) continue;
 
       const color = await colorSchema.findById(colorId);
       const size = await productSizeSchema.findById(sizeId);
@@ -178,9 +179,11 @@ const createProductController = async (req, res) => {
     res.status(400).json({
       message: "Product not created",
       error: error.message,
+      details: error.errors,
     });
   }
 };
+
 
 
 const deleteProductController = async (req, res) => {

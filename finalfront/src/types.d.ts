@@ -10,3 +10,11 @@ export type ProductsCardsProps = {
     color?: string[] // Bu çox vacibdir!
   }
   
+  export type VariantType = {
+    colorId: string;
+    sizeId: string;
+    imageUrl: string;
+    hoverImgUrl: string;
+    stock: string;
+  };
+  
