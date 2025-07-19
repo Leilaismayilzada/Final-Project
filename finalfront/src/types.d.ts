@@ -18,3 +18,23 @@ export type ProductsCardsProps = {
     stock: string;
   };
   
+  
+  export interface Product {
+    _id: string;
+    name: string;
+    imageUrl: string;
+    hoverImgUrl?: string;
+    description?: string;
+    price: number;
+    discountPrice?: number;
+    variants: any[];
+  }
+  
+  export interface GetProductsResponse {
+    data: Product[];
+    total: number;
+    page: number;
+    limit: number;
+    message: string;
+  }
+  

@@ -5,7 +5,7 @@ const Http = axios.create({
   timeout: 10000,
 });
 
-export const getApi = async (url: string, params?: any) => {
+export const getApi = async <T = any>(url: string, params?: any): Promise<T> => {
   try {
     const response = await Http.get(url, { params });
     return response.data;
@@ -14,6 +14,7 @@ export const getApi = async (url: string, params?: any) => {
     throw error;
   }
 };
+
 
 export const createApiData = async (url: string, payload: any) => {
   try {

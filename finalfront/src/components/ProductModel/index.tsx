@@ -1,0 +1,250 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Button } from "@/components/ui/button";
+import { Minus, Plus, ChevronLeft, ChevronRight, Check, X } from "lucide-react";
+import { getApi } from "@/http/api";
+
+interface ProductDetailModalProps {
+  open: boolean;
+  onClose: () => void;
+  productId: string;
+}
+
+const ProductDetailModal = ({
+  open,
+  onClose,
+  productId,
+}: ProductDetailModalProps) => {
+  const [product, setProduct] = useState<any | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [variantIdx, setVariantIdx] = useState(0);
+  const [imgIdx, setImgIdx] = useState(0);
+  const [qty, setQty] = useState(1);
+
+  useEffect(() => {
+    if (!open || !productId) return;
+    setLoading(true);
+    getApi(`/api/mainproducts/${productId}`)
+      .then(setProduct)
+      .catch(() => setProduct(null))
+      .finally(() => setLoading(false));
+  }, [open, productId]);
+
+  useEffect(() => {
+    if (!open) {
+      setVariantIdx(0);
+      setImgIdx(0);
+      setQty(1);
+    }
+  }, [open]);
+
+  const variants = product?.variants ?? [];
+  const variant = variants[variantIdx];
+
+  const sizeData = useMemo(() => {
+    const map: Record<string, { idx: number; stock: number }> = {};
+    variants.forEach((v: any, i: number) => {
+      const s = v.size?.name ?? "";
+      if (!map[s]) map[s] = { idx: i, stock: 0 };
+      map[s].stock += Number(v.stock ?? 0);
+    });
+    return map;
+  }, [variants]);
+
+  const sizes = Object.keys(sizeData);
+  const images = [
+    variant?.imageUrl ?? product?.imageUrl,
+    variant?.hoverImgUrl ?? product?.hoverImgUrl,
+  ].filter(Boolean) as string[];
+  const img = images[imgIdx % images.length];
+  const price = Number(product?.price);
+  const discount = Number(product?.discountPrice ?? price);
+
+  return (
+    <DialogPrimitive.Root open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" />
+        <DialogPrimitive.Content asChild>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.25 }}
+            className="fixed left-1/2 top-1/2 z-50 w-full max-w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-8 shadow-2xl"
+          >
+            <button
+              onClick={onClose}
+              className="absolute right-5 top-5 rounded-full bg-white p-2 shadow hover:bg-gray-100 transition"
+            >
+              <X size={18} />
+            </button>
+
+            {loading ? (
+              <div className="py-20 text-center text-gray-500 text-sm">
+                Loading…
+              </div>
+            ) : !product ? (
+              <div className="py-20 text-center text-red-600 text-sm">
+                Product not found
+              </div>
+            ) : (
+              <div className="grid gap-10 md:grid-cols-2">
+                <div className="relative flex h-[520px] items-center justify-center rounded-xl">
+                  {img && (
+                    <Image
+                      src={img}
+                      alt={product.name}
+                      fill
+                      className="object-contain"
+                    />
+                  )}
+                  {images.length > 1 && (
+                    <>
+                      <button
+                        onClick={() =>
+                          setImgIdx(
+                            (p) => (p - 1 + images.length) % images.length
+                          )
+                        }
+                        className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white p-2 shadow hover:bg-gray-100"
+                      >
+                        <ChevronLeft size={20} />
+                      </button>
+                      <button
+                        onClick={() =>
+                          setImgIdx((p) => (p + 1) % images.length)
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white p-2 shadow hover:bg-gray-100"
+                      >
+                        <ChevronRight size={20} />
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-6 pr-2">
+                  <h2 className="text-3xl font-semibold text-gray-900">
+                    {product.name}
+                  </h2>
+
+                  <div className="text-xl">
+                    {discount < price ? (
+                      <>
+                        <span className="mr-3 line-through text-[#e87e3c]">
+                          ${price.toFixed(2)}
+                        </span>
+                        <span className="font-bold">
+                          ${discount.toFixed(2)}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="font-bold">${price.toFixed(2)}</span>
+                    )}
+                  </div>
+
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700">
+                    {product.descriptionModel}
+                  </p>
+
+                  {sizes.length > 0 && (
+                    <div>
+                      <div className="mb-2 text-sm font-medium">Size</div>
+                      <div className="flex flex-wrap gap-3">
+                        {sizes.map((s) => {
+                          const { idx, stock } = sizeData[s];
+                          const active = variantIdx === idx;
+                          return (
+                            <button
+                              key={s}
+                              disabled={stock === 0}
+                              onClick={() => {
+                                setVariantIdx(idx);
+                                setImgIdx(0);
+                              }}
+                              className={`rounded-md border px-4 py-1 text-sm transition ${
+                                stock === 0
+                                  ? "cursor-not-allowed border-gray-300 text-gray-400"
+                                  : active
+                                  ? "border-black font-semibold"
+                                  : "border-gray-300 hover:border-black"
+                              }`}
+                            >
+                              {s}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {sizeData[variant?.size?.name ?? ""]?.stock > 0 ? (
+                        <div className="mt-2 flex items-center gap-2 text-sm text-green-600">
+                          <Check size={16} />{" "}
+                          {sizeData[variant.size.name].stock} in stock
+                        </div>
+                      ) : (
+                        <div className="mt-2 text-sm text-red-600">
+                          OUT OF STOCK
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {variants.length > 0 && (
+                    <div>
+                      <div className="mb-2 text-sm font-medium">
+                        Color: {variant?.color?.name}
+                      </div>
+                      <div className="flex gap-2">
+                        {variants.map((v: any, i: number) => (
+                          <button
+                            key={i}
+                            onClick={() => {
+                              setVariantIdx(i);
+                              setImgIdx(0);
+                            }}
+                            className={`h-7 w-7 rounded-full border-2 transition ${
+                              i === variantIdx
+                                ? "border-black ring-2 ring-offset-2 ring-black"
+                                : "border-gray-300"
+                            }`}
+                            style={{ backgroundColor: v.color?.code || "#ccc" }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-4 flex items-center gap-2">
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    >
+                      <Minus size={16} />
+                    </Button>
+                    <span className="w-6 text-center">{qty}</span>
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      onClick={() => setQty((q) => q + 1)}
+                    >
+                      <Plus size={16} />
+                    </Button>
+                  </div>
+
+                  <Button className="mt-4 w-full bg-black text-white hover:bg-gray-800">
+                    Add to Cart
+                  </Button>
+                </div>
+              </div>
+            )}
+          </motion.div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+};
+
+export default ProductDetailModal;

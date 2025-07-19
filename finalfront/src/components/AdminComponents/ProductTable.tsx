@@ -69,10 +69,15 @@ const ProductTable = () => {
         price: Number(data.price),
         discountPrice: Number(data.discount),
         categoryId: data.categoryId,
-        variants: variants.map((v) => ({
-          ...v,
-          stock: Number(v.stock),
-        })),
+        variants: variants
+          .filter((v) => v.colorId && v.sizeId && v.stock)
+          .map((v) => ({
+            colorId: v.colorId,
+            sizeId: v.sizeId,
+            stock: Number(v.stock),
+            imageUrl: v.imageUrl,
+            hoverImgUrl: v.hoverImgUrl,
+          })),
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -114,12 +119,12 @@ const ProductTable = () => {
 
   const { data: productColorData } = useQuery({
     queryKey: [QUERY_KEYS_PRODUCTS.getProductsColors],
-    queryFn: () => getApi("api/mainproducts/color"),
+    queryFn: () => getApi("api/mainproducts/colors"),
   });
 
   const { data: productSizeData } = useQuery({
     queryKey: [QUERY_KEYS_PRODUCTS.getProductsSizes],
-    queryFn: () => getApi("api/mainproducts/size"),
+    queryFn: () => getApi("api/mainproducts/sizes"),
   });
 
   const handleChange = (e: any) => {
@@ -277,7 +282,7 @@ const ProductTable = () => {
         showTrigger={false}
       >
         <form onSubmit={handleCreateProduct} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-4">
             {["title", "descriptionModel", "imageUrl", "hoverImgUrl"].map(
               (name) => (
                 <input
@@ -290,6 +295,7 @@ const ProductTable = () => {
                 />
               )
             )}
+
             {["price", "discount"].map((name) => (
               <input
                 key={name}
@@ -301,6 +307,7 @@ const ProductTable = () => {
                 className="input"
               />
             ))}
+
             <select
               name="categoryId"
               value={form.categoryId}
