@@ -1,4 +1,3 @@
-const JSON_WEBTOKEN_KEY = "Demo-auth-login-32";
 const bcyprt = require("bcrypt");
 
 const HashPassword = (password) => {

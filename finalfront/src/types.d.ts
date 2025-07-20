@@ -37,4 +37,18 @@ export type ProductsCardsProps = {
     limit: number;
     message: string;
   }
+  export interface FilterOption {
+    _id: string;
+    name: string;
+  }
+  
+  export interface FiltersState {
+    category: string;
+    color: string;
+    size: string;
+    minPrice: number;
+    maxPrice: number;
+    available: boolean;
+    sort: string;
+  }
   

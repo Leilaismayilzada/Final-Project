@@ -3,21 +3,16 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import React from "react";
+import { useBreadcrumbStore } from "@/store/breadcrumb";
 
-type BreadcrumbItem = {
-  label: string;
-  href?: string;
-};
-
-interface BreadcrumbProps {
-  items: BreadcrumbItem[];
-}
-
-const Breadcrumb: React.FC<BreadcrumbProps> = ({ items }) => {
+const Breadcrumb = () => {
+  const items = useBreadcrumbStore((state) => state.items);
   const lastItem = items[items.length - 1];
 
+  if (!items.length) return null;
+
   return (
-    <div className=" py-10">
+    <div>
       <h1 className="text-5xl font-thin text-center text-gray-900 mb-2">
         {lastItem.label}
       </h1>

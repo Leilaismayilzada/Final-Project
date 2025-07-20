@@ -5,8 +5,8 @@ const { getProductSizeController, createProductSizeController, updateSizesContro
   
   router.get("/sizes", getProductSizeController);
   router.post("/size/create", createProductSizeController);
-  router.delete("/size/:id", deleteSizeController); // ✅ fix delete path
-router.put("/size/update/:id", updateSizesController); // ✅ matches frontend
+  router.delete("/size/:id", deleteSizeController); 
+router.put("/size/update/:id", updateSizesController); 
 
   module.exports = router;
   

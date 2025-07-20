@@ -8,7 +8,7 @@ const {
 
 router.get("/colors", getColorController);
 router.post("/color/create", createColorController);
-router.delete("/color/:id", deleteColorController); // ✅ fix delete path
-router.put("/color/update/:id", updateColorController); // ✅ matches frontend
+router.delete("/color/:id", deleteColorController); 
+router.put("/color/update/:id", updateColorController); 
 
 module.exports = router;

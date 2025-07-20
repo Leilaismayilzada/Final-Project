@@ -28,8 +28,19 @@ const ProductDetailModal = ({
   useEffect(() => {
     if (!open || !productId) return;
     setLoading(true);
+
     getApi(`/api/mainproducts/${productId}`)
-      .then(setProduct)
+      .then((res) => {
+        console.log("Product fetched:", res);
+
+        const data = res?.data ?? res;
+
+        if (!data || !data._id) {
+          setProduct(null);
+        } else {
+          setProduct(data);
+        }
+      })
       .catch(() => setProduct(null))
       .finally(() => setLoading(false));
   }, [open, productId]);
@@ -76,6 +87,10 @@ const ProductDetailModal = ({
             transition={{ duration: 0.25 }}
             className="fixed left-1/2 top-1/2 z-50 w-full max-w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-8 shadow-2xl"
           >
+            <DialogPrimitive.Title className="sr-only">
+              {product?.name || "Product Detail"}
+            </DialogPrimitive.Title>
+
             <button
               onClick={onClose}
               className="absolute right-5 top-5 rounded-full bg-white p-2 shadow hover:bg-gray-100 transition"
@@ -93,6 +108,7 @@ const ProductDetailModal = ({
               </div>
             ) : (
               <div className="grid gap-10 md:grid-cols-2">
+                {/* Left: Image */}
                 <div className="relative flex h-[520px] items-center justify-center rounded-xl">
                   {img && (
                     <Image

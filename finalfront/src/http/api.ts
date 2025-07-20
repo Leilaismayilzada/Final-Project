@@ -49,3 +49,17 @@ export const editApuDataById = async (
     throw error;
   }
 };
+
+
+export const handleLoginApi = async (url: string, payload: any) => {
+  const res = await Http.post(url, payload)
+  return res.data
+}
+export const handleRegisterApi = async (url: string, payload: any) => {
+  const res = await Http.post(url, payload)
+  return res.data
+}
+export const HandleLogoutApi = async (url: string, payload: any) => {
+  const res = await Http.post(url, payload)
+  return res.data
+}

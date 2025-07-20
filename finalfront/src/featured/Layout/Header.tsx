@@ -20,87 +20,12 @@ const Header = () => {
         <nav className="hidden md:flex gap-6 text-md font-medium">
           <div className="group relative cursor-pointer">
             <span className="hover:text-black">Home</span>
-            <div className="absolute left-0 top-full w-40 bg-white shadow hidden group-hover:block z-10">
-              <div className="p-2 text-xs text-gray-500">Home 1</div>
-              <div className="p-2 text-xs text-gray-500">Home 2</div>
-              <div className="p-2 text-xs text-gray-500">Home 3</div>
-              <div className="p-2 text-xs text-gray-500">Home 4</div>
-              <div className="p-2 text-xs text-gray-500">Home 5</div>
-              <div className="p-2 text-xs text-gray-500">Home 6</div>
-              <div className="p-2 text-xs text-gray-500">Home 7</div>
-              <div className="p-2 text-xs text-gray-500">Home 8</div>
-            </div>
           </div>
           <div className="group relative cursor-pointer">
             <Link href="/shop" className="hover:text-black">
               Shop
             </Link>
-            <div className="absolute left-0 top-full w-screen bg-white shadow-xl hidden group-hover:flex justify-between px-16 py-10 z-50">
-              <div>
-                <h4 className="text-base font-semibold mb-4">Layout</h4>
-                <ul className="space-y-1 text-sm text-gray-600">
-                  <li>Standard</li>
-                  <li>Standard With Banner</li>
-                  <li>Categories Image 1</li>
-                  <li>Categories Image 2</li>
-                  <li>Fullwidth</li>
-                  <li>List view</li>
-                  <li className="flex items-center gap-2">
-                    Simple{" "}
-                    <span className="text-xs bg-red-500 text-white px-1 py-0.5 rounded">
-                      Hot
-                    </span>
-                  </li>
-                  <li>Masonry</li>
-                  <li>Overlay Header</li>
-                  <li>Collection List 1</li>
-                  <li>
-                    Collection List 2{" "}
-                    <span className="text-xs bg-gray-200 px-1 rounded">
-                      New
-                    </span>
-                  </li>
-                  <li>Collection Slider</li>
-                </ul>
-              </div>
-
-              <div>
-                <h4 className="text-base font-semibold mb-4">Filter</h4>
-                <ul className="space-y-1 text-sm text-gray-600">
-                  <li>On top</li>
-                  <li>Dropdown</li>
-                  <li>Side out</li>
-                  <li>Drawer</li>
-                  <li className="flex items-center gap-2">
-                    Sidebar Style 1{" "}
-                    <span className="text-xs bg-red-500 text-white px-1 py-0.5 rounded">
-                      Hot
-                    </span>
-                  </li>
-                  <li>Sidebar Style 2</li>
-                  <li>Sidebar Style 3</li>
-                  <li className="flex items-center gap-2">
-                    Sidebar Style 4{" "}
-                    <span className="text-xs bg-red-500 text-white px-1 py-0.5 rounded">
-                      Hot
-                    </span>
-                  </li>
-                  <li>Filter Scroll</li>
-                </ul>
-              </div>
-
-              <div>
-                <h4 className="text-base font-semibold mb-4">Loader & Cart</h4>
-                <ul className="space-y-1 text-sm text-gray-600">
-                  <li>Shop Pagination</li>
-                  <li>Shop Load more button</li>
-                  <li>Shop Infinite scrolling</li>
-                  <li>Cart Dropdown</li>
-                  <li>Cart Side out</li>
-                  <li>Cart Page</li>
-                </ul>
-              </div>
-            </div>
+            <div className="absolute left-0 top-full w-screen bg-white shadow-xl hidden group-hover:flex justify-between px-16 py-10 z-50"></div>
           </div>
 
           <div className="group relative cursor-pointer">
@@ -134,7 +59,9 @@ const Header = () => {
 
         <div className="flex items-center gap-4 text-gray-700">
           <Search className="w-5 h-5 cursor-pointer" />
-          <User className="w-5 h-5 cursor-pointer" />
+          <Link href="/login" className="hover:text-black flex items-center">
+            <User className="w-5 h-5 cursor-pointer mr-2" />
+          </Link>
           <Heart className="w-5 h-5 cursor-pointer" />
           <div className="relative">
             <ShoppingCart className="w-5 h-5 cursor-pointer" />
