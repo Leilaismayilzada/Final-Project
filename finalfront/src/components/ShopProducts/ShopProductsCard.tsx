@@ -88,14 +88,14 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
             {/* Hover ikonlar */}
             <div className="absolute inset-0 z-10 flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100 transition">
               <button
-                title="Səbətə əlavə et"
+                title="Add Products"
                 onClick={() => {}}
                 className="p-2 rounded-full bg-white hover:bg-gray-100 transition transform opacity-0 translate-y-3 scale-90 group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100"
               >
                 <ShoppingBag size={18} />
               </button>
               <button
-                title="Bəyəndiklərə əlavə et"
+                title="Add to Wishlist"
                 onClick={() => {}}
                 className="p-2 rounded-full bg-white hover:bg-gray-100 transition transform opacity-0 translate-y-3 scale-90 group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100"
               >
@@ -104,8 +104,8 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
               <button
                 title="Tez baxış"
                 onClick={(e) => {
-                  e.preventDefault(); // Linkin getməsinin qarşısını alır
-                  e.stopPropagation(); // Bubbling-in qarşısını alır
+                  e.preventDefault();
+                  e.stopPropagation();
                   setOpenQuickView(true);
                 }}
                 className="p-2 rounded-full bg-white hover:bg-gray-100 transition transform opacity-0 translate-y-3 scale-90 group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100"
@@ -140,7 +140,6 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
             )}
           </div>
 
-          {/* Rəng variantları */}
           {variants.length > 0 && (
             <div className="mt-3 flex gap-3">
               {variants.map((v, idx) => {

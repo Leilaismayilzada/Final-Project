@@ -8,13 +8,7 @@ const createBlog = async (req, res) => {
   }
 
   try {
-    const newBlog = new Blog({
-      title,
-      content,
-      author,
-      category,
-      postDate,
-      imageUrl,
+    const newBlog = new Blog({      imageUrl,
     });
 
     await newBlog.save();

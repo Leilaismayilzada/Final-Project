@@ -14,5 +14,4 @@ router.post("/blogs", createBlog);
 router.get("/blogs/:id", getBlogById);
 router.put("/blogs/:id", updateBlog);
 router.delete("/blogs/:id", deleteBlog);
-
 module.exports = router;

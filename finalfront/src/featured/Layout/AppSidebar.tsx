@@ -11,6 +11,7 @@ import {
   Moon,
   Sun,
   FileText,
+  Trello,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
@@ -21,7 +22,6 @@ import Image from "next/image";
 import clsx from "clsx";
 
 const menuItems = [
-  { title: "Home", url: "/admin", icon: Home },
   {
     title: "Products",
     icon: Inbox,
@@ -32,6 +32,7 @@ const menuItems = [
     ],
   },
   { title: "Blogs", url: "/admin/blogs", icon: FileText },
+  { title: "Brands", url: "/admin/brands", icon: Trello },
 ];
 
 export function AppSidebar() {
@@ -43,7 +44,6 @@ export function AppSidebar() {
 
   useEffect(() => {
     setMounted(true);
-    // Açıq qalması üçün submenu auto açılır əgər alt route-dadırsa
     if (
       pathname?.startsWith("/admin/colors") ||
       pathname?.startsWith("/admin/sizes") ||
@@ -64,8 +64,6 @@ export function AppSidebar() {
       )}
     >
       <div className="absolute inset-x-0 top-0 h-[180px] bg-[url('/admin-bg.jpg')] bg-cover bg-center rounded-b-3xl shadow-lg" />
-
-      {/* Avatar */}
       <div className="relative z-10 p-6 flex flex-col items-center mt-20">
         <Image
           src="https://wpbingo-adena.myshopify.com/cdn/shop/files/pro-2_540x.jpg?v=1714967262"
@@ -78,7 +76,6 @@ export function AppSidebar() {
         <p className="text-sm text-gray-200">admin@example.com</p>
       </div>
 
-      {/* Theme toggle */}
       <div className="flex justify-center mt-4">
         <button
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -89,8 +86,6 @@ export function AppSidebar() {
           {mounted && (theme === "dark" ? "Light Mode" : "Dark Mode")}
         </button>
       </div>
-
-      {/* Menu */}
       <nav className="mt-6 px-2 space-y-2 relative z-10">
         {menuItems.map((item) => (
           <div key={item.title}>

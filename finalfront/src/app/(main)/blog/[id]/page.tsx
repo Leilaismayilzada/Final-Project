@@ -1,14 +1,18 @@
-import BlogDetails from "@/components/BlogDetails";
 import { getApi } from "@/http/api";
+import { notFound } from "next/navigation";
+import Image from "next/image";
+import BlogDetailClient from "@/components/BlogDetails";
 
-const ProductPage = async ({ params }: { params: { id: string } }) => {
-  const product = await getApi(`/api/mainproducts/${params.id}`);
+interface PageProps {
+  params: { id: string };
+}
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 py-10">
-      <BlogDetails product={product} />
-    </div>
-  );
+// ✅ Server Component + Client Breadcrumb bir yerdə
+const BlogDetailPage = async ({ params }: PageProps) => {
+  const blog = await getApi(`/blogs/${params.id}`);
+  if (!blog?._id) notFound();
+
+  return <BlogDetailClient blog={blog} />;
 };
 
-export default ProductPage;
+export default BlogDetailPage;

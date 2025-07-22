@@ -1,9 +1,11 @@
+"use client";
+
 import React, { FC } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
 export interface BlogCardProps {
-  id: string;
+  _id: string;
   title: string;
   imageUrl: string;
   content: string;
@@ -12,7 +14,7 @@ export interface BlogCardProps {
 }
 
 const BlogCard: FC<BlogCardProps> = ({
-  id,
+  _id,
   title,
   imageUrl,
   content,
@@ -27,15 +29,14 @@ const BlogCard: FC<BlogCardProps> = ({
 
   return (
     <Link
-      href={`/blog/${id}`}
+      href={`/blog/${_id}`}
       className="group block overflow-hidden transition"
     >
-      <div className="relative w-[950px] h-[600px]">
+      <div className="relative w-full h-[400px]">
         <Image
           src={imageUrl}
           alt={title}
-          width={400}
-          height={200}
+          fill
           className="object-cover w-full h-full"
         />
         <div className="absolute bottom-5 left-5 bg-white text-center text-black text-xl px-10 py-1">
@@ -44,19 +45,16 @@ const BlogCard: FC<BlogCardProps> = ({
       </div>
 
       <div className="mt-5 bg-white">
-        <p className="text-m text-shadow-gray-700">{formattedDate}</p>
-        <h3 className="text-3xl font-normal text-gray-900 mt-2 line-clamp-2">
+        <p className="text-sm text-gray-500">{formattedDate}</p>
+        <h3 className="text-2xl font-semibold text-gray-900 mt-2 line-clamp-2">
           {title}
         </h3>
-        <p className="text-m text-gray-600 mt-2 line-clamp-1">{content}</p>
+        <p className="text-sm text-gray-600 mt-2 line-clamp-2">{content}</p>
 
         <div className="mt-4">
-          <Link
-            href={`/blogs/${id}`}
-            className="inline-block py-2 px-4 text-white bg-black hover:bg-[#63512d] transition"
-          >
+          <span className="inline-block py-2 px-4 text-white bg-black hover:bg-[#63512d] transition">
             Read More
-          </Link>
+          </span>
         </div>
       </div>
     </Link>

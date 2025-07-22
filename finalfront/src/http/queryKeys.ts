@@ -11,5 +11,13 @@ export const QUERY_KEYS_PRODUCTS = {
 
 export const QUERY_KEYS_BLOGS = {
     getBlogs: "GET_BLOGS",
-    createBlogs:"CREATE_BLOGS"
+    createBlogs:"CREATE_BLOGS",
+    getBlogById: "GET_BLOG_BY_ID",
+
+}
+export const QUERY_KEYS_BRANDS = {
+    getBrands: "GET_BRANDS",
+    createBrands:"CREATE_BRANDS",
+    getBrandsById: "GET_BRANDS_BY_ID",
+
 }

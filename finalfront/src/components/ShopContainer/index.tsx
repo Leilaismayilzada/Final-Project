@@ -1,14 +1,15 @@
 "use client";
+
 import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getApi } from "@/http/api";
 import { QUERY_KEYS_PRODUCTS } from "@/http/queryKeys";
 import ShopProductsCard from "../ShopProducts/ShopProductsCard";
+import ShopProductsCardList from "../ShopProducts";
 import { GetProductsResponse } from "@/types";
 import Pagination from "../Pagination";
-import { List, Grid3X3 } from "lucide-react";
-import ShopProductsCardList from "../ShopProducts";
 import LoadingApiData from "../Loading/Isloading";
+import { List, Grid3X3 } from "lucide-react";
 
 interface ShopContainerProps {
   filterColor?: string;
@@ -69,22 +70,23 @@ const ShopContainer = ({
 
   if (isLoading)
     return (
-      <p className="text-center">
+      <div className="text-center py-10">
         <LoadingApiData />
-      </p>
+      </div>
     );
+
   if (isError)
     return (
-      <p className="text-center text-red-500">
+      <p className="text-center text-red-500 py-4">
         Xəta: {error instanceof Error ? error.message : "Naməlum xəta"}
       </p>
     );
 
-  const totalPages = data.total || 1;
+  const totalPages = Math.ceil((data.total || 0) / limit);
 
   return (
     <>
-      <div className="flex justify-between mb-4">
+      <div className="flex justify-between items-center mb-6">
         <select
           value={sort}
           onChange={(e) => {
@@ -119,41 +121,49 @@ const ShopContainer = ({
         </div>
       </div>
 
-      {view === "grid" ? (
+      {data.data.length === 0 ? (
+        <p className="text-center text-gray-500">No products found.</p>
+      ) : view === "grid" ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10">
-          {data.data.map((p) => (
+          {data.data.map((product) => (
             <ShopProductsCard
-              key={p._id}
-              id={p._id}
-              name={p.name}
-              price={p.price}
-              discountPrice={p.discountPrice}
-              imageUrl={p.imageUrl}
-              hoverImgUrl={p.hoverImgUrl}
-              description={p.description}
-              variants={p.variants}
+              key={product._id}
+              id={product._id}
+              name={product.name}
+              price={product.price}
+              discountPrice={product.discountPrice}
+              imageUrl={product.imageUrl}
+              hoverImgUrl={product.hoverImgUrl}
+              description={product.description}
+              variants={product.variants}
             />
           ))}
         </div>
       ) : (
         <div className="space-y-6">
-          {data.data.map((p) => (
+          {data.data.map((product) => (
             <ShopProductsCardList
-              key={p._id}
-              id={p._id}
-              name={p.name}
-              price={p.price}
-              discountPrice={p.discountPrice}
-              imageUrl={p.imageUrl}
-              hoverImgUrl={p.hoverImgUrl}
-              description={p.description}
-              variants={p.variants}
+              key={product._id}
+              id={product._id}
+              name={product.name}
+              price={product.price}
+              discountPrice={product.discountPrice}
+              imageUrl={product.imageUrl}
+              hoverImgUrl={product.hoverImgUrl}
+              description={product.description}
+              variants={product.variants}
             />
           ))}
         </div>
       )}
 
-      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+      <div className="mt-10">
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
+      </div>
     </>
   );
 };

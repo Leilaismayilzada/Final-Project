@@ -1,7 +1,14 @@
-import React from "react";
-import { FaPlus, FaTrash } from "react-icons/fa";
+"use client";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FaEdit, FaPlus, FaTrash } from "react-icons/fa";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import CustomDialog from "../Dialog";
+import LaoadingApiData from "../Loading/Isloading";
+import { createApiData, deleteApi, getApi } from "@/http/api";
+import { QUERY_KEYS_PRODUCTS } from "@/http/queryKeys";
 
-// Variant tipini daha dəqiq müəyyən edirik
 export type VariantType = {
   colorId: string;
   sizeId: string;
@@ -20,20 +27,19 @@ type SizeType = {
   name: string;
 };
 
-type Props = {
+type ProductVariantsProps = {
   variants: VariantType[];
   setVariants: React.Dispatch<React.SetStateAction<VariantType[]>>;
   colors: ColorType[];
   sizes: SizeType[];
 };
 
-const ProductVariants: React.FC<Props> = ({
+const ProductVariants: React.FC<ProductVariantsProps> = ({
   variants,
   setVariants,
   colors,
   sizes,
 }) => {
-  // Variant məlumatını dəyişdirən funksiyanı optimallaşdırmaq
   const handleVariantChange = (
     index: number,
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -41,10 +47,9 @@ const ProductVariants: React.FC<Props> = ({
     const { name, value } = e.target;
     const updatedVariants = [...variants];
     updatedVariants[index] = { ...updatedVariants[index], [name]: value };
-    setVariants(updatedVariants); // Yeni state ilə yeniləmə
+    setVariants(updatedVariants);
   };
 
-  // Yeni variant əlavə etmək üçün funksiyanı optimallaşdırmaq
   const addVariant = () => {
     setVariants([
       ...variants,
@@ -52,10 +57,9 @@ const ProductVariants: React.FC<Props> = ({
     ]);
   };
 
-  // Variantı silmək üçün funksiyanı optimallaşdırmaq
   const removeVariant = (index: number) => {
     const updatedVariants = variants.filter((_, i) => i !== index);
-    setVariants(updatedVariants); // Silinmiş variantı state-dən çıxarmaq
+    setVariants(updatedVariants);
   };
 
   return (
@@ -71,82 +75,78 @@ const ProductVariants: React.FC<Props> = ({
         </button>
       </h3>
 
-      {variants.map((variant, index) => (
-        <div
-          key={index}
-          className="grid grid-cols-2 md:grid-cols-6 gap-4 items-end border p-4 rounded"
-        >
-          {/* Color Selection */}
-          <select
-            name="colorId"
-            value={variant.colorId}
-            onChange={(e) => handleVariantChange(index, e)}
-            className="input"
+      <div className="space-y-6">
+        {variants.map((variant, index) => (
+          <div
+            key={index}
+            className="flex flex-col gap-4 border p-4 rounded shadow-sm"
           >
-            <option value="">Select Color</option>
-            {colors?.map((color) => (
-              <option key={color._id} value={color._id}>
-                {color.name}
-              </option>
-            ))}
-          </select>
+            <select
+              name="colorId"
+              value={variant.colorId}
+              onChange={(e) => handleVariantChange(index, e)}
+              className="input px-4 py-2"
+            >
+              <option value="">Select Color</option>
+              {colors?.map((color) => (
+                <option key={color._id} value={color._id}>
+                  {color.name}
+                </option>
+              ))}
+            </select>
 
-          {/* Size Selection */}
-          <select
-            name="sizeId"
-            value={variant.sizeId}
-            onChange={(e) => handleVariantChange(index, e)}
-            className="input"
-          >
-            <option value="">Select Size</option>
-            {sizes?.map((size) => (
-              <option key={size._id} value={size._id}>
-                {size.name}
-              </option>
-            ))}
-          </select>
+            <select
+              name="sizeId"
+              value={variant.sizeId}
+              onChange={(e) => handleVariantChange(index, e)}
+              className="input px-4 py-2"
+            >
+              <option value="">Select Size</option>
+              {sizes?.map((size) => (
+                <option key={size._id} value={size._id}>
+                  {size.name}
+                </option>
+              ))}
+            </select>
 
-          {/* Stock Input */}
-          <input
-            type="text"
-            name="stock"
-            value={variant.stock}
-            onChange={(e) => handleVariantChange(index, e)}
-            placeholder="Stock"
-            className="input"
-          />
+            <input
+              type="text"
+              name="stock"
+              value={variant.stock}
+              onChange={(e) => handleVariantChange(index, e)}
+              placeholder="Stock"
+              className="input px-4 py-2"
+            />
 
-          {/* Image URL Input */}
-          <input
-            type="text"
-            name="imageUrl"
-            value={variant.imageUrl}
-            onChange={(e) => handleVariantChange(index, e)}
-            placeholder="Image URL"
-            className="input"
-          />
+            <input
+              type="text"
+              name="imageUrl"
+              value={variant.imageUrl}
+              onChange={(e) => handleVariantChange(index, e)}
+              placeholder="Image URL"
+              className="input px-4 py-2"
+            />
 
-          {/* Hover Image URL Input */}
-          <input
-            type="text"
-            name="hoverImgUrl"
-            value={variant.hoverImgUrl}
-            onChange={(e) => handleVariantChange(index, e)}
-            placeholder="Hover Image URL"
-            className="input"
-          />
+            <input
+              type="text"
+              name="hoverImgUrl"
+              value={variant.hoverImgUrl}
+              onChange={(e) => handleVariantChange(index, e)}
+              placeholder="Hover Image URL"
+              className="input px-4 py-2"
+            />
 
-          {/* Remove Variant Button */}
-          <button
-            type="button"
-            onClick={() => removeVariant(index)}
-            className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded text-sm"
-            disabled={variants.length <= 1} // Disable if there's only one variant
-          >
-            <FaTrash />
-          </button>
-        </div>
-      ))}
+            <button
+              type="button"
+              onClick={() => removeVariant(index)}
+              className="bg-red-600 hover:bg-red-700 text-white p-2 rounded text-sm w-fit self-end"
+              disabled={variants.length <= 1}
+            >
+              <FaTrash />
+            </button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };

@@ -289,7 +289,6 @@ const deleteProductController = async (req, res) => {
   }
 };
 
-// Filter by variant color
 const getProductsByVariantColor = async (req, res) => {
   const { colorId } = req.params;
   const page = parseInt(req.query.page) || 1;
@@ -369,11 +368,36 @@ const getProductsByVariantColor = async (req, res) => {
 
 const updateProductController = async (req, res) => {
   const { id } = req.params;
-  const { name, descriptionModel, imageUrl, hoverImgUrl, price, discountPrice, categoryId, variants = [] } = req.body;
+  const {
+    name,
+    descriptionModel,
+    imageUrl,
+    hoverImgUrl,
+    price,
+    discountPrice,
+    categoryId,
+    variants = [],
+  } = req.body;
 
   try {
+    // ID valid deyil
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid product ID" });
+    }
+
+    // Məhsul mövcuddurmu?
     const product = await productSchema.findById(id);
-    if (!product) return res.status(404).json({ message: "Product not found" });
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    const category = await productCategorySchema.findOne({
+      _id: categoryId,
+      isDeleted: false,
+    });
+    if (!category) {
+      return res.status(400).json({ message: "Invalid or deleted category" });
+    }
 
     product.name = name;
     product.descriptionModel = descriptionModel;
@@ -384,22 +408,52 @@ const updateProductController = async (req, res) => {
     product.categoryId = categoryId;
     await product.save();
 
+    // Köhnə variantları sil
     await productVariantSchema.deleteMany({ productId: id });
 
     const createdVariants = [];
+    const seenVariantKeys = new Set();
+
     for (const v of variants) {
       const { colorId, sizeId, imageUrl: vImg, hoverImgUrl: vHover, stock } = v;
+
       if (!colorId || !sizeId || stock == null) continue;
 
-      const variant = await productVariantSchema.create({ productId: id, colorId, sizeId, imageUrl: vImg, hoverImgUrl: vHover, stock });
+      const [color, size] = await Promise.all([
+        colorSchema.findOne({ _id: colorId, isDeleted: false }),
+        sizeSchema.findOne({ _id: sizeId, isDeleted: false }),
+      ]);
+      if (!color || !size) continue;
+
+      const key = `${colorId}_${sizeId}`;
+      if (seenVariantKeys.has(key)) continue;
+      seenVariantKeys.add(key);
+
+      const variant = await productVariantSchema.create({
+        productId: id,
+        colorId,
+        sizeId,
+        imageUrl: vImg,
+        hoverImgUrl: vHover,
+        stock,
+      });
+
       createdVariants.push(variant);
     }
 
-    res.status(200).json({ data: { product, variants: createdVariants }, message: "Product and variants updated successfully" });
+    return res.status(200).json({
+      data: { product, variants: createdVariants },
+      message: "Product and variants updated successfully",
+    });
   } catch (error) {
-    res.status(500).json({ message: "Product update failed", error: error.message });
+    console.error("Update error:", error);
+    return res.status(500).json({
+      message: "Product update failed",
+      error: error.message,
+    });
   }
 };
+
 
 module.exports = {
   getProductController,

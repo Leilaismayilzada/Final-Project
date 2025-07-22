@@ -4,11 +4,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FaEdit, FaPlus, FaTrash } from "react-icons/fa";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+
 import CustomDialog from "../Dialog";
 import LaoadingApiData from "../Loading/Isloading";
-import { createApiData, deleteApi, getApi } from "@/http/api";
-import { QUERY_KEYS_PRODUCTS } from "@/http/queryKeys";
 import ProductVariants from "./ProductsVariant";
+
+import { getApi, createApiData, deleteApi, editApuDataById } from "@/http/api";
+import { QUERY_KEYS_PRODUCTS } from "@/http/queryKeys";
 
 const ProductTable = () => {
   const queryClient = useQueryClient();
@@ -24,6 +26,8 @@ const ProductTable = () => {
     price: "",
     discount: "",
     categoryId: "",
+    colorId: "",
+    sizeId: "",
   });
 
   const [variants, setVariants] = useState([
@@ -45,6 +49,8 @@ const ProductTable = () => {
       price: "",
       discount: "",
       categoryId: "",
+      colorId: "",
+      sizeId: "",
     });
     setVariants([
       {
@@ -59,6 +65,7 @@ const ProductTable = () => {
     setEditId("");
   };
 
+  // CREATE
   const { mutate, isPending } = useMutation({
     mutationFn: (data: any) =>
       createApiData("api/mainproducts/create", {
@@ -83,10 +90,42 @@ const ProductTable = () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS_PRODUCTS.getProducts],
       });
+      toast.success("Product created successfully");
       setOpenAddProduct(false);
-      toast.success("Product saved successfully");
     },
-    onError: () => toast.error("Failed to save product"),
+    onError: () => toast.error("Failed to create product"),
+    onSettled: resetForm,
+  });
+
+  // EDIT
+  const editMutation = useMutation({
+    mutationFn: (data: any) =>
+      editApuDataById("api/mainproducts/products", editId, {
+        name: data.title,
+        descriptionModel: data.descriptionModel,
+        imageUrl: data.imageUrl,
+        hoverImgUrl: data.hoverImgUrl,
+        price: Number(data.price),
+        discountPrice: Number(data.discount),
+        categoryId: data.categoryId,
+        variants: variants
+          .filter((v) => v.colorId && v.sizeId && v.stock)
+          .map((v) => ({
+            colorId: v.colorId,
+            sizeId: v.sizeId,
+            stock: Number(v.stock),
+            imageUrl: v.imageUrl,
+            hoverImgUrl: v.hoverImgUrl,
+          })),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS_PRODUCTS.getProducts],
+      });
+      toast.success("Product updated successfully");
+      setOpenAddProduct(false);
+    },
+    onError: () => toast.error("Failed to update product"),
     onSettled: resetForm,
   });
 
@@ -105,6 +144,47 @@ const ProductTable = () => {
     if (confirm("Are you sure you want to delete this product?")) {
       deleteMutation.mutate(id);
     }
+  };
+
+  const handleChange = (e: any) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleCreateProduct = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!form.title.trim()) return toast.error("Product title is required");
+
+    if (isEditing) {
+      editMutation.mutate(form);
+    } else {
+      mutate(form);
+    }
+  };
+
+  const handleEdit = (product: any) => {
+    setForm({
+      title: product.name,
+      descriptionModel: product.descriptionModel,
+      imageUrl: product.imageUrl,
+      hoverImgUrl: product.hoverImgUrl,
+      price: product.price,
+      discount: product.discountPrice,
+      categoryId: product.category?._id ?? "",
+      colorId: "",
+      sizeId: "",
+    });
+    setVariants(
+      product.variants.map((v: any) => ({
+        colorId: v.color?._id ?? "",
+        sizeId: v.size?._id ?? "",
+        stock: v.stock ?? "",
+        imageUrl: v.imageUrl ?? "",
+        hoverImgUrl: v.hoverImgUrl ?? "",
+      }))
+    );
+    setEditId(product._id);
+    setIsEditing(true);
+    setOpenAddProduct(true);
   };
 
   const { data, isLoading, isError, error } = useQuery({
@@ -126,40 +206,6 @@ const ProductTable = () => {
     queryKey: [QUERY_KEYS_PRODUCTS.getProductsSizes],
     queryFn: () => getApi("api/mainproducts/sizes"),
   });
-
-  const handleChange = (e: any) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleCreateProduct = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!form.title.trim()) return toast.error("Product title is required");
-    mutate(form);
-  };
-
-  const handleEdit = (product: any) => {
-    setForm({
-      title: product.name,
-      descriptionModel: product.descriptionModel,
-      imageUrl: product.imageUrl,
-      hoverImgUrl: product.hoverImgUrl,
-      price: product.price,
-      discount: product.discountPrice,
-      categoryId: product.category?._id ?? "",
-    });
-    setVariants(
-      product.variants.map((v: any) => ({
-        colorId: v.color?._id ?? "",
-        sizeId: v.size?._id ?? "",
-        stock: v.stock ?? "",
-        imageUrl: v.imageUrl ?? "",
-        hoverImgUrl: v.hoverImgUrl ?? "",
-      }))
-    );
-    setEditId(product._id);
-    setIsEditing(true);
-    setOpenAddProduct(true);
-  };
 
   if (isLoading) return <LaoadingApiData />;
   if (isError)
@@ -281,38 +327,52 @@ const ProductTable = () => {
         header={isEditing ? "Edit Product" : "Add New Product"}
         showTrigger={false}
       >
-        <form onSubmit={handleCreateProduct} className="space-y-4">
-          <div className="flex flex-col gap-4">
-            {["title", "descriptionModel", "imageUrl", "hoverImgUrl"].map(
-              (name) => (
+        <form
+          onSubmit={handleCreateProduct}
+          className="space-y-6 max-h-[80vh] overflow-y-auto pr-2"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              { name: "title", label: "Title" },
+              { name: "descriptionModel", label: "Description" },
+              { name: "imageUrl", label: "Main Image URL" },
+              { name: "hoverImgUrl", label: "Hover Image URL" },
+              { name: "price", label: "Price", type: "number" },
+              { name: "discount", label: "Discount Price", type: "number" },
+            ].map(({ name, label, type }) => (
+              <div key={name} className="flex flex-col">
+                <label
+                  htmlFor={name}
+                  className="text-sm font-medium mb-1 text-white"
+                >
+                  {label}
+                </label>
                 <input
-                  key={name}
+                  type={type || "text"}
                   name={name}
-                  placeholder={name}
+                  id={name}
+                  placeholder={label}
                   value={(form as any)[name]}
                   onChange={handleChange}
-                  className="input"
+                  className="border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-2"
                 />
-              )
-            )}
-
-            {["price", "discount"].map((name) => (
-              <input
-                key={name}
-                type="number"
-                name={name}
-                placeholder={name}
-                value={(form as any)[name]}
-                onChange={handleChange}
-                className="input"
-              />
+              </div>
             ))}
+          </div>
 
+          <div className="flex flex-col">
+            <label
+              htmlFor="categoryId"
+              className="text-sm font-medium mb-1 text-white"
+            >
+              Category
+            </label>
             <select
               name="categoryId"
+              id="categoryId"
               value={form.categoryId}
               onChange={handleChange}
-              className="input"
+              className="border border-gray-300 px-3 py-2 rounded-md"
             >
               <option value="">Select Category</option>
               {productCategoryData?.data?.map((cat: any) => (
@@ -332,12 +392,12 @@ const ProductTable = () => {
 
           <div className="mt-6 flex justify-end">
             <button
-              disabled={isPending}
-              className="bg-indigo-600 text-white px-5 py-2 rounded-lg disabled:opacity-50"
+              disabled={isPending || editMutation.isPending}
               type="submit"
+              className="bg-indigo-600 text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50 hover:bg-indigo-700"
             >
               {isEditing
-                ? isPending
+                ? editMutation.isPending
                   ? "Updating..."
                   : "Update Product"
                 : isPending

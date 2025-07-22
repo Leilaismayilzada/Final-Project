@@ -50,10 +50,10 @@ const ShopPage = () => {
       </div>
 
       <div className="max-w-7xl mx-auto grid grid-cols-12 gap-6 px-4 pb-12">
-        <aside className="col-span-12 md:col-span-3 bg-white shadow-sm border rounded-lg p-6 space-y-6">
-          <h2 className="text-xl font-semibold">Filters</h2>
+        <aside className="col-span-12 md:col-span-3 bg-white  rounded-lg p-6 space-y-6">
+          <h2 className="text-3xl font-semibold">Filters</h2>
           <div>
-            <h3 className="text-sm font-semibold mb-2 text-gray-800">
+            <h3 className="text-m font-semibold mb-2 text-gray-800">
               Collection
             </h3>
             <ul className="space-y-2">
@@ -61,7 +61,7 @@ const ShopPage = () => {
                 <li
                   key={cat._id}
                   className={clsx(
-                    "cursor-pointer text-sm hover:text-black",
+                    "cursor-pointer text-m hover:text-black",
                     filter.category === cat._id
                       ? "font-semibold text-black"
                       : "text-gray-600"
@@ -80,7 +80,7 @@ const ShopPage = () => {
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold mb-2 text-gray-800">Color</h3>
+            <h3 className="text-lg font-semibold mb-2 text-gray-800">Color</h3>
             <div className="flex gap-3 flex-wrap">
               {colors?.map((color: any) => (
                 <div
@@ -92,7 +92,7 @@ const ShopPage = () => {
                     }))
                   }
                   className={clsx(
-                    "w-6 h-6 rounded-full border-2 cursor-pointer transition",
+                    "w-7 h-7 rounded-full border-2 cursor-pointer transition",
                     filter.color === color._id
                       ? "border-black scale-110"
                       : "border-gray-300"
@@ -103,7 +103,7 @@ const ShopPage = () => {
             </div>
           </div>
           <div>
-            <h3 className="text-sm font-semibold mb-2 text-gray-800">Size</h3>
+            <h3 className="text-lg font-semibold mb-2 text-gray-800">Size</h3>
             <div className="flex flex-wrap gap-2">
               {sizes?.map((size: any) => (
                 <button
@@ -127,7 +127,7 @@ const ShopPage = () => {
             </div>
           </div>
           <div>
-            <h3 className="text-sm font-semibold mb-2 text-gray-800">
+            <h3 className="text-lg font-semibold mb-2 text-gray-800">
               Availability
             </h3>
             <label className="flex items-center gap-2 text-sm text-gray-700">
@@ -146,7 +146,7 @@ const ShopPage = () => {
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold mb-2 text-gray-800">Price</h3>
+            <h3 className="text-lg font-semibold mb-2 text-gray-800">Price</h3>
             <div className="flex items-center gap-2">
               <input
                 type="range"

@@ -32,10 +32,6 @@ const ProductDetail = ({ product }: { product: Product }) => {
       ? Math.round(((numPrice - numDiscount) / numPrice) * 100)
       : 0;
 
-  const isInStock = product.variants.some((v) => v.stock > 0);
-  const soldRecently = 31; // simulate
-  const viewedNow = 33; // simulate
-
   return (
     <div className="max-w-7xl mx-auto m-20">
       <Breadcrumb />
@@ -77,8 +73,6 @@ const ProductDetail = ({ product }: { product: Product }) => {
             )}
           </div>
         </div>
-
-        {/* Right: Info */}
         <div>
           <h1 className="text-3xl font-semibold mb-2">{product.name}</h1>
 
@@ -93,25 +87,7 @@ const ProductDetail = ({ product }: { product: Product }) => {
             </span>
           </div>
 
-          <div className="text-sm mb-4 space-y-1">
-            <p className="text-gray-500">
-              {viewedNow} people are viewing this right now
-            </p>
-            <p className="text-red-500">
-              🔥 {soldRecently} sold in last 8 hours
-            </p>
-            <p
-              className={`text-sm ${
-                isInStock ? "text-green-600" : "text-red-500"
-              }`}
-            >
-              {isInStock ? "✔ In stock" : "✖ Out of stock"}
-            </p>
-          </div>
-
           <p className="text-gray-600 text-sm mb-4">{product.description}</p>
-
-          {/* Color */}
           <div className="mb-4">
             <h3 className="text-sm font-medium text-gray-700 mb-1">Color</h3>
             <div className="flex gap-2">
@@ -130,8 +106,6 @@ const ProductDetail = ({ product }: { product: Product }) => {
               ))}
             </div>
           </div>
-
-          {/* Size */}
           <div className="mb-4">
             <h3 className="text-sm font-medium text-gray-700 mb-1">Size</h3>
             <div className="flex gap-2">
@@ -150,8 +124,6 @@ const ProductDetail = ({ product }: { product: Product }) => {
               ))}
             </div>
           </div>
-
-          {/* Quantity */}
           <div className="flex items-center gap-2 mb-4">
             <button
               className="p-1 border rounded"
@@ -167,16 +139,12 @@ const ProductDetail = ({ product }: { product: Product }) => {
               <Plus size={16} />
             </button>
           </div>
-
-          {/* Terms */}
           <label className="flex items-center gap-2 mb-4 text-sm text-gray-500">
             <input type="checkbox" className="w-4 h-4" /> I agree with the
             <a href="#" className="underline ml-1">
               terms and conditions
             </a>
           </label>
-
-          {/* Buttons */}
           <div className="flex flex-col sm:flex-row items-stretch gap-3">
             <button className="flex-1 bg-black text-white py-3 rounded hover:bg-gray-800 transition">
               Add to Cart

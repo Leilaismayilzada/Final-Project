@@ -23,20 +23,17 @@ const AdminBlogs = () => {
     imageUrl: "",
   });
 
-  // Data almaq
   const { data: blogData, isLoading } = useQuery({
     queryKey: [QUERY_KEYS_BLOGS.getBlogs],
     queryFn: () => getApi(`/blogs`),
   });
 
-  // Form inputu dəyişəndə çağrılır
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  // Formu sıfırlamaq üçün
   const resetForm = () => {
     setForm({
       title: "",
