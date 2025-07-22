@@ -8,3 +8,8 @@ export const QUERY_KEYS_PRODUCTS = {
     createProductSize: "CREATE_PRODUCT_SIZE",
     
 }
+
+export const QUERY_KEYS_BLOGS = {
+    getBlogs: "GET_BLOGS",
+    createBlogs:"CREATE_BLOGS"
+}

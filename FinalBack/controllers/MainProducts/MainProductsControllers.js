@@ -5,7 +5,6 @@ const productCategorySchema = require("../../Schema/MainProductsSchema/MainProdu
 const colorSchema = require("../../Schema/MainProductsSchema/MainProductsColors");
 const productVariantSchema = require("../../Schema/MainProductsSchema/ProductVariant");
 
-
 const getProductController = async (req, res) => {
   const { color, size, category, maxPrice, inStock } = req.query;
   const page = parseInt(req.query.page) || 1;
@@ -40,7 +39,7 @@ const getProductController = async (req, res) => {
                 as: "color",
               },
             },
-            { $unwind: { path: "$color", preserveNullAndEmptyArrays: true } },
+            { $unwind: { path: "$color", preserveNullAndEmptyArrays: false } },
             {
               $lookup: {
                 from: "productsizes",
@@ -49,7 +48,7 @@ const getProductController = async (req, res) => {
                 as: "size",
               },
             },
-            { $unwind: { path: "$size", preserveNullAndEmptyArrays: true } },
+            { $unwind: { path: "$size", preserveNullAndEmptyArrays: false } },
           ],
           as: "variants",
         },
@@ -153,11 +152,9 @@ const getProductController = async (req, res) => {
     const totalDocs = totalArr[0]?.count ?? 0;
     const totalPages = Math.max(1, Math.ceil(totalDocs / limit));
 
-   
-
     res.status(200).json({
       data,
-      total: totalPages,
+      total: totalDocs,
       page,
       limit,
       message: "Filtered products fetched",
@@ -169,8 +166,6 @@ const getProductController = async (req, res) => {
   }
 };
 
-
-
 const getMaxPriceController = async (req, res) => {
   try {
     const result = await productSchema.aggregate([
@@ -178,7 +173,7 @@ const getMaxPriceController = async (req, res) => {
       {
         $group: {
           _id: null,
-          maxPrice: { $max: "$discountPrice" }, // və ya "$price"
+          maxPrice: { $max: "$discountPrice" }, // or "$price"
         },
       },
     ]);
@@ -189,12 +184,7 @@ const getMaxPriceController = async (req, res) => {
   }
 };
 
-
-
-
-
-
-const getProductById = async (req, res) => {
+const getProductByIdController = async (req, res) => {
   const { id } = req.params;
   if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ message: "Invalid id" });
 
@@ -299,6 +289,7 @@ const deleteProductController = async (req, res) => {
   }
 };
 
+// Filter by variant color
 const getProductsByVariantColor = async (req, res) => {
   const { colorId } = req.params;
   const page = parseInt(req.query.page) || 1;
@@ -409,66 +400,6 @@ const updateProductController = async (req, res) => {
     res.status(500).json({ message: "Product update failed", error: error.message });
   }
 };
-const getProductByIdController = async (req, res) => {
-  const { id } = req.params;
-
-  try {
-    const data = await productSchema.aggregate([
-      {
-        $match: { _id: new mongoose.Types.ObjectId(id) },
-      },
-      {
-        $lookup: {
-          from: "productvariants",
-          let: { productId: "$_id" },
-          pipeline: [
-            {
-              $match: {
-                $expr: { $eq: ["$productId", "$$productId"] },
-              },
-            },
-            {
-              $lookup: {
-                from: "productcolors",
-                localField: "colorId",
-                foreignField: "_id",
-                as: "color",
-              },
-            },
-            { $unwind: { path: "$color", preserveNullAndEmptyArrays: true } },
-            {
-              $lookup: {
-                from: "productsizes",
-                localField: "sizeId",
-                foreignField: "_id",
-                as: "size",
-              },
-            },
-            { $unwind: { path: "$size", preserveNullAndEmptyArrays: true } },
-          ],
-          as: "variants",
-        },
-      },
-      {
-        $lookup: {
-          from: "productcategories",
-          localField: "categoryId",
-          foreignField: "_id",
-          as: "category",
-        },
-      },
-      { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
-    ]);
-
-    if (!data.length) {
-      return res.status(404).json({ message: "Product not found" });
-    }
-
-    res.status(200).json(data[0]);
-  } catch (err) {
-    res.status(500).json({ message: "Error getting product", error: err.message });
-  }
-};
 
 module.exports = {
   getProductController,
@@ -477,4 +408,5 @@ module.exports = {
   getProductsByVariantColor,
   updateProductController,
   getProductByIdController,
-  getMaxPriceController};
+  getMaxPriceController
+};

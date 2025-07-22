@@ -36,18 +36,10 @@ export const deleteApi = async (url: string, id: string) => {
   }
 };
 
-export const editApuDataById = async (
-  url: string,
-  id: string | number,
-  payload: any
-) => {
-  try {
-    const res = await Http.put(`${url}/${id}`, payload);
-    return res.data;
-  } catch (error) {
-    console.error("Update API error:", error);
-    throw error;
-  }
+
+export const editApuDataById = async (url: string, id: string, payload: any) => {
+  const res = await Http.put(`${url}/${id}`, payload);
+  return res.data;
 };
 
 

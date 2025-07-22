@@ -10,6 +10,8 @@ const MainProductsSizesRoutes = require("./routes/MainProductsRoutes.js/MainProd
 const MainProductsCategoryRoutes = require("./routes/MainProductsRoutes.js/MainProductsCategory"); 
 const MainProductsColorRoutes = require("./routes/MainProductsRoutes.js/MainProductsColor"); 
 const AuthROuter =require("./routes/Auth/AuthRouter")
+const blogRoutes = require('./routes/Blogs/BlogRoutes.js');
+
 const app = express();
 const Port = 3000;
 
@@ -27,6 +29,8 @@ app.use("/api/mainproducts",MainProductsCategoryRoutes)
 app.use("/api/mainproducts",MainProductsColorRoutes)
 app.use("/api/mainproducts",MainProductsRoutes)
 app.use("/api/auth",AuthROuter)
+
+app.use("/",blogRoutes)
 
 
 

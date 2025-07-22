@@ -1,7 +1,7 @@
 import React from "react";
 import { FaPlus, FaTrash } from "react-icons/fa";
 
-// Tip
+// Variant tipini daha dəqiq müəyyən edirik
 export type VariantType = {
   colorId: string;
   sizeId: string;
@@ -10,11 +10,21 @@ export type VariantType = {
   hoverImgUrl: string;
 };
 
+type ColorType = {
+  _id: string;
+  name: string;
+};
+
+type SizeType = {
+  _id: string;
+  name: string;
+};
+
 type Props = {
   variants: VariantType[];
   setVariants: React.Dispatch<React.SetStateAction<VariantType[]>>;
-  colors: any[]; // əgər tipin varsa dəyiş
-  sizes: any[]; // əgər tipin varsa dəyiş
+  colors: ColorType[];
+  sizes: SizeType[];
 };
 
 const ProductVariants: React.FC<Props> = ({
@@ -23,16 +33,18 @@ const ProductVariants: React.FC<Props> = ({
   colors,
   sizes,
 }) => {
+  // Variant məlumatını dəyişdirən funksiyanı optimallaşdırmaq
   const handleVariantChange = (
     index: number,
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
-    const updated = [...variants];
-    updated[index] = { ...updated[index], [name]: value };
-    setVariants(updated);
+    const updatedVariants = [...variants];
+    updatedVariants[index] = { ...updatedVariants[index], [name]: value };
+    setVariants(updatedVariants); // Yeni state ilə yeniləmə
   };
 
+  // Yeni variant əlavə etmək üçün funksiyanı optimallaşdırmaq
   const addVariant = () => {
     setVariants([
       ...variants,
@@ -40,8 +52,10 @@ const ProductVariants: React.FC<Props> = ({
     ]);
   };
 
+  // Variantı silmək üçün funksiyanı optimallaşdırmaq
   const removeVariant = (index: number) => {
-    setVariants(variants.filter((_, i) => i !== index));
+    const updatedVariants = variants.filter((_, i) => i !== index);
+    setVariants(updatedVariants); // Silinmiş variantı state-dən çıxarmaq
   };
 
   return (
@@ -62,13 +76,14 @@ const ProductVariants: React.FC<Props> = ({
           key={index}
           className="grid grid-cols-2 md:grid-cols-6 gap-4 items-end border p-4 rounded"
         >
+          {/* Color Selection */}
           <select
             name="colorId"
             value={variant.colorId}
             onChange={(e) => handleVariantChange(index, e)}
             className="input"
           >
-            <option value="">Color</option>
+            <option value="">Select Color</option>
             {colors?.map((color) => (
               <option key={color._id} value={color._id}>
                 {color.name}
@@ -76,13 +91,14 @@ const ProductVariants: React.FC<Props> = ({
             ))}
           </select>
 
+          {/* Size Selection */}
           <select
             name="sizeId"
             value={variant.sizeId}
             onChange={(e) => handleVariantChange(index, e)}
             className="input"
           >
-            <option value="">Size</option>
+            <option value="">Select Size</option>
             {sizes?.map((size) => (
               <option key={size._id} value={size._id}>
                 {size.name}
@@ -90,6 +106,7 @@ const ProductVariants: React.FC<Props> = ({
             ))}
           </select>
 
+          {/* Stock Input */}
           <input
             type="text"
             name="stock"
@@ -99,6 +116,7 @@ const ProductVariants: React.FC<Props> = ({
             className="input"
           />
 
+          {/* Image URL Input */}
           <input
             type="text"
             name="imageUrl"
@@ -108,6 +126,7 @@ const ProductVariants: React.FC<Props> = ({
             className="input"
           />
 
+          {/* Hover Image URL Input */}
           <input
             type="text"
             name="hoverImgUrl"
@@ -117,10 +136,12 @@ const ProductVariants: React.FC<Props> = ({
             className="input"
           />
 
+          {/* Remove Variant Button */}
           <button
             type="button"
             onClick={() => removeVariant(index)}
             className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded text-sm"
+            disabled={variants.length <= 1} // Disable if there's only one variant
           >
             <FaTrash />
           </button>

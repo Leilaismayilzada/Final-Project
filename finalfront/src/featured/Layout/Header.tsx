@@ -29,14 +29,9 @@ const Header = () => {
           </div>
 
           <div className="group relative cursor-pointer">
-            <span className="hover:text-black">Product</span>
-            <div className="absolute left-0 top-full w-40 bg-white shadow hidden group-hover:block z-10">
-              <div className="p-2 text-xs text-gray-500">Dropdown</div>
-            </div>
-          </div>
-
-          <div className="group relative cursor-pointer">
-            <span className="hover:text-black">Blog</span>
+            <Link href="/blogs" className="hover:text-black">
+              Blog
+            </Link>{" "}
             <div className="absolute left-0 top-full w-40 bg-white shadow hidden group-hover:block z-10">
               <div className="p-2 text-xs text-gray-500">Dropdown</div>
             </div>

@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Moon,
   Sun,
+  FileText,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
@@ -30,7 +31,7 @@ const menuItems = [
       { title: "Categories", url: "/admin/categories", icon: Settings },
     ],
   },
-  { title: "Basket Products", url: "/admin/basket-products", icon: Settings },
+  { title: "Blogs", url: "/admin/blogs", icon: FileText },
 ];
 
 export function AppSidebar() {
