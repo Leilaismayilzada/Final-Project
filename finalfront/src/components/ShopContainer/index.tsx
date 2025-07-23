@@ -73,6 +73,8 @@ const ShopContainer = ({
   if (isLoading)
     return (
       <div className="text-center py-10">
+        <h1>SALAM</h1>
+
         <LoadingApiData />
       </div>
     );
