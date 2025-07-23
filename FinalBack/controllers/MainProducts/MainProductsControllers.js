@@ -380,12 +380,9 @@ const updateProductController = async (req, res) => {
   } = req.body;
 
   try {
-    // ID valid deyil
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({ message: "Invalid product ID" });
     }
-
-    // Məhsul mövcuddurmu?
     const product = await productSchema.findById(id);
     if (!product) {
       return res.status(404).json({ message: "Product not found" });
@@ -407,8 +404,6 @@ const updateProductController = async (req, res) => {
     product.discountPrice = discountPrice;
     product.categoryId = categoryId;
     await product.save();
-
-    // Köhnə variantları sil
     await productVariantSchema.deleteMany({ productId: id });
 
     const createdVariants = [];

@@ -1,0 +1,21 @@
+.mySwiper {
+    position: relative;
+    width: 100%;
+    padding: 30;
+  }
+  
+  .swiperContainer {
+    padding: 2rem 0;
+  }
+  
+  .swiperSlide {
+    display: flex;
+    justify-content: center;
+    padding: 0 4px;
+  
+    & > * {
+      width: 100%;
+      max-width: 320px;
+    }
+  }
+  

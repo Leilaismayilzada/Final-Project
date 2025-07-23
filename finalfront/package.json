@@ -35,6 +35,7 @@
     "react-toastify": "^11.0.5",
     "remixicon": "^4.6.0",
     "sonner": "^2.0.6",
+    "swiper": "^11.2.10",
     "tailwind-merge": "^3.3.1",
     "yup": "^1.6.1",
     "zustand": "^5.0.6"
@@ -47,6 +48,11 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.3.5",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.3",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.1.2",
+    "prettier": "^3.6.2",
     "tailwindcss": "^4",
     "tw-animate-css": "^1.3.5",
     "typescript": "5.8.3"
