@@ -98,6 +98,7 @@ const ShopContainer = ({
           className="border border-gray-300 rounded-md px-3 py-2 text-sm"
         >
           <option value="az">Alphabetically, A–Z</option>
+
           <option value="za">Alphabetically, Z–A</option>
           <option value="low-high">Price: Low to High</option>
           <option value="high-low">Price: High to Low</option>
