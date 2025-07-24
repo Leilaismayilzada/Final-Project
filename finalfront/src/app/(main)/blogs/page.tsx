@@ -1,43 +1,44 @@
-"use client";
+'use client';
 
-import React, { useEffect, useState } from "react";
-import { getApi } from "@/http/api";
-import Breadcrumb from "@/components/Breadcrumbs/Breadcrumbs";
-import { useBreadcrumbStore } from "@/store/breadcrumb";
-import clsx from "clsx";
-import BlogCard, { BlogCardProps } from "@/components/Blog";
+import React, { useEffect, useState } from 'react';
+import { getApi } from '@/http/api';
+import Breadcrumb from '@/components/Breadcrumbs/Breadcrumbs';
+import { useBreadcrumbStore } from '@/store/breadcrumb';
+import clsx from 'clsx';
+import type { BlogCardProps } from '@/components/Blog';
+import BlogCard from '@/components/Blog';
 
 const BlogPage = () => {
   const setItems = useBreadcrumbStore((state) => state.setItems);
   const [blogs, setBlogs] = useState<BlogCardProps[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState("Jewelry");
+  const [selectedCategory, setSelectedCategory] = useState('Jewelry');
   useEffect(() => {
     setItems([
-      { label: "Home", href: "/" },
-      { label: "Blogs", href: "/blog" },
+      { label: 'Home', href: '/' },
+      { label: 'Blogs', href: '/blog' },
     ]);
   }, [setItems]);
 
   const fetchCategories = async () => {
     try {
-      const allBlogs = await getApi<BlogCardProps[]>("/blogs");
+      const allBlogs = await getApi<BlogCardProps[]>('/blogs');
       const uniqueCategories = Array.from(
-        new Set(allBlogs.map((b) => b.category))
+        new Set(allBlogs.map((b) => b.category)),
       );
       setCategories(uniqueCategories);
     } catch (err) {
-      console.error("Failed", err);
+      console.error('Failed', err);
     }
   };
   const fetchBlogs = async () => {
     try {
-      const data = await getApi<BlogCardProps[]>("/blogs", {
+      const data = await getApi<BlogCardProps[]>('/blogs', {
         category: selectedCategory || undefined,
       });
       setBlogs(data);
     } catch (err) {
-      console.error("Bloglar alınmadı:", err);
+      console.error('Bloglar alınmadı:', err);
     }
   };
 
@@ -58,13 +59,13 @@ const BlogPage = () => {
           <button
             key={cat}
             className={clsx(
-              "whitespace-nowrap border-b-2 pb-1",
+              'whitespace-nowrap border-b-2 pb-1',
               selectedCategory === cat
-                ? "text-[#63512d] border-[#63512d] font-semibold"
-                : "text-gray-500 border-transparent"
+                ? 'text-[#63512d] border-[#63512d] font-semibold'
+                : 'text-gray-500 border-transparent',
             )}
             onClick={() =>
-              setSelectedCategory((prev) => (prev === cat ? "" : cat))
+              setSelectedCategory((prev) => (prev === cat ? '' : cat))
             }
           >
             {cat}
@@ -80,13 +81,13 @@ const BlogPage = () => {
               <li
                 key={cat}
                 onClick={() =>
-                  setSelectedCategory((prev) => (prev === cat ? "" : cat))
+                  setSelectedCategory((prev) => (prev === cat ? '' : cat))
                 }
                 className={clsx(
-                  "cursor-pointer hover:text-[#63512d] hover:border-[#63512d] border-2 border-transparent rounded-md p-2 block",
+                  'cursor-pointer hover:text-[#63512d] hover:border-[#63512d] border-2 border-transparent rounded-md p-2 block',
                   selectedCategory === cat
-                    ? "text-[#63512d] font-semibold"
-                    : "text-gray-600"
+                    ? 'text-[#63512d] font-semibold'
+                    : 'text-gray-600',
                 )}
               >
                 {cat}
@@ -97,7 +98,7 @@ const BlogPage = () => {
           <div className="mt-8">
             <h3 className="text-2xl font-semibold mb-3">Tags</h3>
             <div className="space-y-2">
-              {["Baber", "Beauty", "Ear Care", "Jewelry", "Simple"].map(
+              {['Baber', 'Beauty', 'Ear Care', 'Jewelry', 'Simple'].map(
                 (tag) => (
                   <span
                     key={tag}
@@ -105,7 +106,7 @@ const BlogPage = () => {
                   >
                     {tag}
                   </span>
-                )
+                ),
               )}
             </div>
           </div>

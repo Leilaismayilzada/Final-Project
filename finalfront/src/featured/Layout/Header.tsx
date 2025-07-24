@@ -1,8 +1,8 @@
-"use client";
-import React from "react";
-import { Search, User, Heart, ShoppingCart } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+'use client';
+import React from 'react';
+import { Search, User, Heart, ShoppingCart } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
 
 const Header = () => {
   return (
@@ -25,30 +25,24 @@ const Header = () => {
             <Link href="/shop" className="hover:text-black">
               Shop
             </Link>
-            <div className="absolute left-0 top-full w-screen bg-white shadow-xl hidden group-hover:flex justify-between px-16 py-10 z-50"></div>
           </div>
 
           <div className="group relative cursor-pointer">
             <Link href="/blogs" className="hover:text-black">
               Blog
-            </Link>{" "}
-            <div className="absolute left-0 top-full w-40 bg-white shadow hidden group-hover:block z-10">
-              <div className="p-2 text-xs text-gray-500">Dropdown</div>
-            </div>
+            </Link>{' '}
           </div>
 
           <div className="group relative cursor-pointer">
-            <span className="hover:text-black">About</span>
-            <div className="absolute left-0 top-full w-40 bg-white shadow hidden group-hover:block z-10">
-              <div className="p-2 text-xs text-gray-500">Dropdown</div>
-            </div>
+            <Link href="/about" className="hover:text-black">
+              About
+            </Link>{' '}
           </div>
 
           <div className="group relative cursor-pointer">
-            <span className="hover:text-black">Contact</span>
-            <div className="absolute left-0 top-full w-40 bg-white shadow hidden group-hover:block z-10">
-              <div className="p-2 text-xs text-gray-500">Dropdown</div>
-            </div>
+            <Link href="/contact" className="hover:text-black">
+              Contact
+            </Link>{' '}
           </div>
         </nav>
 

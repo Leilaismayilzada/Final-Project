@@ -1,10 +1,11 @@
-"use client";
+'use client';
 
-import React, { FC, useMemo, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { ShoppingBag, Heart, Search } from "lucide-react";
-import ProductDetailModal from "../ProductModel";
+import type { FC } from 'react';
+import React, { useMemo, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ShoppingBag, Heart, Search } from 'lucide-react';
+import ProductDetailModal from '../ProductModel';
 
 export interface ProductVariant {
   color?: { name: string; code: string };
@@ -144,15 +145,15 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
             <div className="mt-3 flex gap-3">
               {variants.map((v, idx) => {
                 const isActive = idx === activeIdx;
-                const bg = /^#([0-9a-f]{3}){1,2}$/i.test(v.color?.code ?? "")
+                const bg = /^#([0-9a-f]{3}){1,2}$/i.test(v.color?.code ?? '')
                   ? v.color!.code
-                  : "#ccc";
+                  : '#ccc';
                 return (
                   <button
                     key={idx}
                     onClick={() => setActiveIdx(idx)}
                     className={`w-6 h-6 rounded-full border-2 transition ${
-                      isActive ? "border-yellow-500 shadow-md" : "border-black"
+                      isActive ? 'border-yellow-500 shadow-md' : 'border-black'
                     }`}
                     style={{ backgroundColor: bg }}
                   />

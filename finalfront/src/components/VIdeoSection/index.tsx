@@ -1,35 +1,36 @@
-"use client";
-import React, { useState } from "react";
-import { X } from "lucide-react";
+'use client';
+import React, { useState } from 'react';
+import { X } from 'lucide-react';
 
 const HeroSection = () => {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
 
   return (
-    <section
-      className="relative bg-cover bg-center h-screen flex items-center justify-center text-white"
-      style={{ backgroundImage: "url('/bg-video.jpg')" }}
-    >
-      <div className="absolute inset-0" />
-      <button
-        onClick={() => setIsVideoOpen(true)}
-        className="z-20 absolute top-24 left-1/2 transform -translate-x-1/2 bg-white text-black rounded-full w-30 h-30 flex items-center justify-center shadow-lg hover:bg-[#63512d] hover:text-white transition text-3xl"
-      >
-        ▶
-      </button>
-      <div className="relative z-10 text-center px-4 mt-36">
-        <h1 className="text-xl md:text-6xl font-medium mb-4">
+    <section className="relative h-[800px]  overflow-hidden mt-20">
+      <img
+        src="/bg-video.jpg"
+        alt="Hero Background"
+        className="absolute inset-0 w-full h-full object-cover z-0"
+      />
+      <div className="absolute inset-0 z-10" />
+      <div className="relative z-20 flex flex-col items-center justify-center h-full text-white text-center px-4">
+        <button
+          onClick={() => setIsVideoOpen(true)}
+          className="mb-6 bg-white text-black rounded-full w-20 h-20 flex items-center justify-center text-3xl hover:bg-[#63512d] hover:text-white transition"
+        >
+          ▶
+        </button>
+        <h1 className="text-2xl md:text-5xl font-semibold mb-4">
           Egis chain bracelet
         </h1>
-        <p className="text-lg md:text-xl mb-8">
+        <p className="text-sm md:text-lg mb-6 max-w-xl">
           An iconic chain to layer your way. With interlocking links, inspired
           by strong and stable.
         </p>
-        <button className="border border-white px-9 py-3 hover:bg-[#63512d] hover:text-white transition duration-300 hover:border-[#63512d]">
+        <button className="border border-white px-6 py-3 hover:bg-[#63512d] hover:text-white transition duration-300 hover:border-[#63512d]">
           Shop Now
         </button>
       </div>
-
       {isVideoOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90">
           <div className="relative w-full max-w-4xl aspect-video">

@@ -1,11 +1,10 @@
-"use client";
+'use client';
 
-import React, { ReactNode } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Keyboard, Mousewheel, Autoplay } from "swiper/modules";
-
-import "swiper/css";
-import styles from "./style.module.scss";
+import type { ReactNode } from 'react';
+import React from 'react';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Keyboard, Mousewheel, Autoplay } from 'swiper/modules';
+import 'swiper/css';
 
 interface MySliderProps {
   children: ReactNode;
@@ -21,12 +20,11 @@ const MySlider = ({
   isProduct = false,
 }: MySliderProps) => {
   const childrenArray = React.Children.toArray(children);
-  const slidesPerView = isCategory ? 5 : isProduct ? 4 : 1; // Daha iri görünüş üçün 3
+  const slidesPerView = isCategory ? 2 : isProduct ? 4 : 1;
 
   return (
-    <div className={styles.mySwiper}>
+    <div>
       <Swiper
-        className={styles.swiperContainer}
         modules={[Keyboard, Mousewheel, Autoplay]}
         keyboard={{ enabled: true }}
         mousewheel={{ forceToAxis: true }}
@@ -40,16 +38,16 @@ const MySlider = ({
             : false
         }
         slidesPerView={slidesPerView}
-        spaceBetween={0} // Boşluq
+        spaceBetween={24}
         breakpoints={{
-          320: { slidesPerView: 1.2, spaceBetween: 12 },
-          640: { slidesPerView: 1.8, spaceBetween: 16 },
-          768: { slidesPerView: isProduct ? 2.5 : 2, spaceBetween: 20 },
-          1024: { slidesPerView, spaceBetween: 24 },
+          320: { slidesPerView: 1.2, spaceBetween: 16 },
+          640: { slidesPerView: 1.5, spaceBetween: 20 },
+          768: { slidesPerView: isCategory ? 2 : 2.5, spaceBetween: 24 },
+          1024: { slidesPerView, spaceBetween: 32 },
         }}
       >
         {childrenArray.map((child, index) => (
-          <SwiperSlide key={index} className={styles.swiperSlide}>
+          <SwiperSlide key={index} className="!px-2 max-w-[420px]">
             {child}
           </SwiperSlide>
         ))}

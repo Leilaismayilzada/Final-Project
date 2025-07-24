@@ -1,8 +1,11 @@
-"use client";
-import React from "react";
-import { useQuery } from "@tanstack/react-query";
-import { getApi } from "@/http/api";
-import { QUERY_KEYS_BRANDS } from "@/http/queryKeys";
+'use client';
+
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { getApi } from '@/http/api';
+import { QUERY_KEYS_BRANDS } from '@/http/queryKeys';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import 'swiper/css';
 
 const BrandsSection = () => {
   const {
@@ -11,7 +14,7 @@ const BrandsSection = () => {
     isError,
   } = useQuery({
     queryKey: [QUERY_KEYS_BRANDS.getBrands],
-    queryFn: () => getApi("/api/brands").then((res) => res?.data),
+    queryFn: () => getApi('/api/brands').then((res) => res?.data),
   });
 
   if (isLoading)
@@ -24,15 +27,40 @@ const BrandsSection = () => {
     );
 
   return (
-    <section className="bg-white py-5">
-      <div className="max-w-6xl mx-auto ">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 ">
+    <section className="bg-white py-8 w-full">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="block md:hidden">
+          <Swiper
+            slidesPerView={2}
+            spaceBetween={16}
+            breakpoints={{
+              480: { slidesPerView: 3 },
+            }}
+          >
+            {brands?.map((brand: any) => (
+              <SwiperSlide key={brand._id}>
+                <div className="flex items-center justify-center h-[60px] px-4">
+                  <img
+                    src={brand.imageUrl}
+                    alt={brand.name}
+                    className="max-h-full object-contain transition duration-300 hover:scale-105"
+                  />
+                </div>
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        </div>
+
+        <div className="hidden md:grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-5 gap-4">
           {brands?.map((brand: any) => (
-            <div key={brand._id} className="flex items-center  h-[60px]">
+            <div
+              key={brand._id}
+              className="flex items-center justify-center h-[60px]"
+            >
               <img
                 src={brand.imageUrl}
                 alt={brand.name}
-                className=" transition duration-300 hover:scale-80"
+                className="max-h-full object-contain transition duration-300 hover:scale-105"
               />
             </div>
           ))}

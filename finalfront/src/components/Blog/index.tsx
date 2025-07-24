@@ -1,8 +1,9 @@
-"use client";
+'use client';
 
-import React, { FC } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import type { FC } from 'react';
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 
 export interface BlogCardProps {
   _id: string;
@@ -21,10 +22,10 @@ const BlogCard: FC<BlogCardProps> = ({
   postDate,
   category,
 }) => {
-  const formattedDate = new Date(postDate).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
+  const formattedDate = new Date(postDate).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
   });
 
   return (

@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { Button } from "@/components/ui/button";
-import { Minus, Plus, ChevronLeft, ChevronRight, Check, X } from "lucide-react";
-import { getApi } from "@/http/api";
+import Image from 'next/image';
+import { useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { Button } from '@/components/ui/button';
+import { Minus, Plus, ChevronLeft, ChevronRight, Check, X } from 'lucide-react';
+import { getApi } from '@/http/api';
 
 interface ProductDetailModalProps {
   open: boolean;
@@ -31,10 +31,7 @@ const ProductDetailModal = ({
 
     getApi(`/api/mainproducts/${productId}`)
       .then((res) => {
-        console.log("Product fetched:", res);
-
         const data = res?.data ?? res;
-
         if (!data || !data._id) {
           setProduct(null);
         } else {
@@ -59,7 +56,7 @@ const ProductDetailModal = ({
   const sizeData = useMemo(() => {
     const map: Record<string, { idx: number; stock: number }> = {};
     variants.forEach((v: any, i: number) => {
-      const s = v.size?.name ?? "";
+      const s = v.size?.name ?? '';
       if (!map[s]) map[s] = { idx: i, stock: 0 };
       map[s].stock += Number(v.stock ?? 0);
     });
@@ -78,26 +75,24 @@ const ProductDetailModal = ({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" />
         <DialogPrimitive.Content asChild>
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.25 }}
-            className="fixed left-1/2 top-1/2 z-50 w-full max-w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-8 shadow-2xl"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 w-full overflow-y-auto bg-white md:top-1/2 md:left-1/2 md:max-w-[900px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:max-h-[95vh] md:overflow-y-auto shadow-2xl"
           >
             <DialogPrimitive.Title className="sr-only">
-              {product?.name || "Product Detail"}
+              {product?.name || 'Product Detail'}
             </DialogPrimitive.Title>
-
             <button
               onClick={onClose}
-              className="absolute right-5 top-5 rounded-full bg-white p-2 shadow hover:bg-gray-100 transition"
+              className="absolute right-4 top-4 z-50 rounded-full bg-white p-2 shadow hover:bg-gray-100"
             >
               <X size={18} />
             </button>
-
             {loading ? (
               <div className="py-20 text-center text-gray-500 text-sm">
                 Loading…
@@ -107,9 +102,8 @@ const ProductDetailModal = ({
                 Product not found
               </div>
             ) : (
-              <div className="grid gap-10 md:grid-cols-2">
-                {/* Left: Image */}
-                <div className="relative flex h-[520px] items-center justify-center rounded-xl">
+              <div className="flex flex-col md:grid md:grid-cols-2 gap-6 md:gap-10 p-4 md:p-8 pb-24 md:pb-8">
+                <div className="relative w-full h-[300px] md:h-[520px] bg-white">
                   {img && (
                     <Image
                       src={img}
@@ -123,7 +117,7 @@ const ProductDetailModal = ({
                       <button
                         onClick={() =>
                           setImgIdx(
-                            (p) => (p - 1 + images.length) % images.length
+                            (p) => (p - 1 + images.length) % images.length,
                           )
                         }
                         className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white p-2 shadow hover:bg-gray-100"
@@ -141,13 +135,12 @@ const ProductDetailModal = ({
                     </>
                   )}
                 </div>
-
-                <div className="flex flex-col gap-6 pr-2">
-                  <h2 className="text-3xl font-semibold text-gray-900">
+                <div className="flex flex-col gap-4">
+                  <h2 className="text-xl md:text-3xl font-semibold text-gray-900">
                     {product.name}
                   </h2>
 
-                  <div className="text-xl">
+                  <div className="text-lg md:text-xl">
                     {discount < price ? (
                       <>
                         <span className="mr-3 line-through text-[#e87e3c]">
@@ -162,7 +155,7 @@ const ProductDetailModal = ({
                     )}
                   </div>
 
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700">
+                  <p className="text-sm md:text-base text-gray-700 whitespace-pre-line leading-relaxed">
                     {product.descriptionModel}
                   </p>
 
@@ -183,10 +176,10 @@ const ProductDetailModal = ({
                               }}
                               className={`rounded-md border px-4 py-1 text-sm transition ${
                                 stock === 0
-                                  ? "cursor-not-allowed border-gray-300 text-gray-400"
+                                  ? 'cursor-not-allowed border-gray-300 text-gray-400'
                                   : active
-                                  ? "border-black font-semibold"
-                                  : "border-gray-300 hover:border-black"
+                                    ? 'border-black font-semibold'
+                                    : 'border-gray-300 hover:border-black'
                               }`}
                             >
                               {s}
@@ -194,9 +187,9 @@ const ProductDetailModal = ({
                           );
                         })}
                       </div>
-                      {sizeData[variant?.size?.name ?? ""]?.stock > 0 ? (
+                      {sizeData[variant?.size?.name ?? '']?.stock > 0 ? (
                         <div className="mt-2 flex items-center gap-2 text-sm text-green-600">
-                          <Check size={16} />{" "}
+                          <Check size={16} />{' '}
                           {sizeData[variant.size.name].stock} in stock
                         </div>
                       ) : (
@@ -222,17 +215,17 @@ const ProductDetailModal = ({
                             }}
                             className={`h-7 w-7 rounded-full border-2 transition ${
                               i === variantIdx
-                                ? "border-black ring-2 ring-offset-2 ring-black"
-                                : "border-gray-300"
+                                ? 'border-black ring-2 ring-offset-2 ring-black'
+                                : 'border-gray-300'
                             }`}
-                            style={{ backgroundColor: v.color?.code || "#ccc" }}
+                            style={{ backgroundColor: v.color?.code || '#ccc' }}
                           />
                         ))}
                       </div>
                     </div>
                   )}
 
-                  <div className="mt-4 flex items-center gap-2">
+                  <div className="mt-2 flex items-center gap-2">
                     <Button
                       size="icon"
                       variant="outline"
@@ -249,13 +242,19 @@ const ProductDetailModal = ({
                       <Plus size={16} />
                     </Button>
                   </div>
-
-                  <Button className="mt-4 w-full bg-black text-white hover:bg-gray-800">
-                    Add to Cart
-                  </Button>
                 </div>
               </div>
             )}
+            <div className="md:hidden fixed bottom-0 left-0 right-0 p-4 bg-white border-t z-50">
+              <Button className="w-full bg-black text-white hover:bg-gray-800">
+                Add to Cart
+              </Button>
+            </div>{' '}
+            <div className="hidden md:block px-8 pb-8">
+              <Button className="mt-4 w-full bg-black text-white hover:bg-gray-800">
+                Add to Cart
+              </Button>
+            </div>
           </motion.div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
