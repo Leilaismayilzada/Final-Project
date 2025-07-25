@@ -50,6 +50,13 @@ const ProductDetailModal = ({
     }
   }, [open]);
 
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
   const variants = product?.variants ?? [];
   const variant = variants[variantIdx];
 
@@ -82,178 +89,184 @@ const ProductDetailModal = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 w-full overflow-y-auto bg-white md:top-1/2 md:left-1/2 md:max-w-[900px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:max-h-[95vh] md:overflow-y-auto shadow-2xl"
+            className="fixed inset-0 z-50 flex items-center justify-center px-4"
           >
-            <DialogPrimitive.Title className="sr-only">
-              {product?.name || 'Product Detail'}
-            </DialogPrimitive.Title>
-            <button
-              onClick={onClose}
-              className="absolute right-4 top-4 z-50 rounded-full bg-white p-2 shadow hover:bg-gray-100"
-            >
-              <X size={18} />
-            </button>
-            {loading ? (
-              <div className="py-20 text-center text-gray-500 text-sm">
-                Loading…
-              </div>
-            ) : !product ? (
-              <div className="py-20 text-center text-red-600 text-sm">
-                Product not found
-              </div>
-            ) : (
-              <div className="flex flex-col md:grid md:grid-cols-2 gap-6 md:gap-10 p-4 md:p-8 pb-24 md:pb-8">
-                <div className="relative w-full h-[300px] md:h-[520px] bg-white">
-                  {img && (
-                    <Image
-                      src={img}
-                      alt={product.name}
-                      fill
-                      className="object-contain"
-                    />
-                  )}
-                  {images.length > 1 && (
-                    <>
-                      <button
-                        onClick={() =>
-                          setImgIdx(
-                            (p) => (p - 1 + images.length) % images.length,
-                          )
-                        }
-                        className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white p-2 shadow hover:bg-gray-100"
-                      >
-                        <ChevronLeft size={20} />
-                      </button>
-                      <button
-                        onClick={() =>
-                          setImgIdx((p) => (p + 1) % images.length)
-                        }
-                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white p-2 shadow hover:bg-gray-100"
-                      >
-                        <ChevronRight size={20} />
-                      </button>
-                    </>
-                  )}
-                </div>
-                <div className="flex flex-col gap-4">
-                  <h2 className="text-xl md:text-3xl font-semibold text-gray-900">
-                    {product.name}
-                  </h2>
+            <div className="relative w-full max-w-[900px] max-h-[95vh] overflow-hidden bg-white rounded-2xl shadow-2xl flex flex-col md:flex-row">
+              <button
+                onClick={onClose}
+                className="absolute right-4 top-4 z-50 rounded-full bg-white p-2 shadow hover:bg-gray-100"
+              >
+                <X size={18} />
+              </button>
 
-                  <div className="text-lg md:text-xl">
-                    {discount < price ? (
+              {loading ? (
+                <div className="w-full py-20 text-center text-gray-500 text-sm">
+                  Loading…
+                </div>
+              ) : !product ? (
+                <div className="w-full py-20 text-center text-red-600 text-sm">
+                  Product not found
+                </div>
+              ) : (
+                <>
+                  <div className="relative w-full md:w-1/2 h-[300px] md:h-auto md:max-h-[95vh] bg-white flex-shrink-0">
+                    {img && (
+                      <Image
+                        src={img}
+                        alt={product.name}
+                        fill
+                        className="object-contain"
+                      />
+                    )}
+                    {images.length > 1 && (
                       <>
-                        <span className="mr-3 line-through text-[#e87e3c]">
-                          ${price.toFixed(2)}
-                        </span>
-                        <span className="font-bold">
-                          ${discount.toFixed(2)}
-                        </span>
+                        <button
+                          onClick={() =>
+                            setImgIdx(
+                              (p) => (p - 1 + images.length) % images.length,
+                            )
+                          }
+                          className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white p-2 shadow hover:bg-gray-100"
+                        >
+                          <ChevronLeft size={20} />
+                        </button>
+                        <button
+                          onClick={() =>
+                            setImgIdx((p) => (p + 1) % images.length)
+                          }
+                          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white p-2 shadow hover:bg-gray-100"
+                        >
+                          <ChevronRight size={20} />
+                        </button>
                       </>
-                    ) : (
-                      <span className="font-bold">${price.toFixed(2)}</span>
                     )}
                   </div>
 
-                  <p className="text-sm md:text-base text-gray-700 whitespace-pre-line leading-relaxed">
-                    {product.descriptionModel}
-                  </p>
+                  <div className="flex-1 overflow-y-auto p-4 md:p-8 pb-32 md:pb-8">
+                    <h2 className="text-xl md:text-3xl font-semibold text-gray-900">
+                      {product.name}
+                    </h2>
 
-                  {sizes.length > 0 && (
-                    <div>
-                      <div className="mb-2 text-sm font-medium">Size</div>
-                      <div className="flex flex-wrap gap-3">
-                        {sizes.map((s) => {
-                          const { idx, stock } = sizeData[s];
-                          const active = variantIdx === idx;
-                          return (
-                            <button
-                              key={s}
-                              disabled={stock === 0}
-                              onClick={() => {
-                                setVariantIdx(idx);
-                                setImgIdx(0);
-                              }}
-                              className={`rounded-md border px-4 py-1 text-sm transition ${
-                                stock === 0
-                                  ? 'cursor-not-allowed border-gray-300 text-gray-400'
-                                  : active
-                                    ? 'border-black font-semibold'
-                                    : 'border-gray-300 hover:border-black'
-                              }`}
-                            >
-                              {s}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {sizeData[variant?.size?.name ?? '']?.stock > 0 ? (
-                        <div className="mt-2 flex items-center gap-2 text-sm text-green-600">
-                          <Check size={16} />{' '}
-                          {sizeData[variant.size.name].stock} in stock
-                        </div>
+                    <div className="text-lg md:text-xl mt-2">
+                      {discount < price ? (
+                        <>
+                          <span className="mr-3 line-through text-[#e87e3c]">
+                            ${price.toFixed(2)}
+                          </span>
+                          <span className="font-bold">
+                            ${discount.toFixed(2)}
+                          </span>
+                        </>
                       ) : (
-                        <div className="mt-2 text-sm text-red-600">
-                          OUT OF STOCK
-                        </div>
+                        <span className="font-bold">${price.toFixed(2)}</span>
                       )}
                     </div>
-                  )}
 
-                  {variants.length > 0 && (
-                    <div>
-                      <div className="mb-2 text-sm font-medium">
-                        Color: {variant?.color?.name}
+                    <p className="text-sm md:text-base text-gray-700 whitespace-pre-line leading-relaxed mt-3">
+                      {product.descriptionModel}
+                    </p>
+
+                    {sizes.length > 0 && (
+                      <div className="mt-5">
+                        <div className="mb-2 text-sm font-medium">Size</div>
+                        <div className="flex flex-wrap gap-3">
+                          {sizes.map((s) => {
+                            const { idx, stock } = sizeData[s];
+                            const active = variantIdx === idx;
+                            return (
+                              <button
+                                key={s}
+                                disabled={stock === 0}
+                                onClick={() => {
+                                  setVariantIdx(idx);
+                                  setImgIdx(0);
+                                }}
+                                className={`rounded-md border px-4 py-1 text-sm transition ${
+                                  stock === 0
+                                    ? 'cursor-not-allowed border-gray-300 text-gray-400'
+                                    : active
+                                      ? 'border-black font-semibold'
+                                      : 'border-gray-300 hover:border-black'
+                                }`}
+                              >
+                                {s}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {sizeData[variant?.size?.name ?? '']?.stock > 0 ? (
+                          <div className="mt-2 flex items-center gap-2 text-sm text-green-600">
+                            <Check size={16} />{' '}
+                            {sizeData[variant.size.name].stock} in stock
+                          </div>
+                        ) : (
+                          <div className="mt-2 text-sm text-red-600">
+                            OUT OF STOCK
+                          </div>
+                        )}
                       </div>
-                      <div className="flex gap-2">
-                        {variants.map((v: any, i: number) => (
-                          <button
-                            key={i}
-                            onClick={() => {
-                              setVariantIdx(i);
-                              setImgIdx(0);
-                            }}
-                            className={`h-7 w-7 rounded-full border-2 transition ${
-                              i === variantIdx
-                                ? 'border-black ring-2 ring-offset-2 ring-black'
-                                : 'border-gray-300'
-                            }`}
-                            style={{ backgroundColor: v.color?.code || '#ccc' }}
-                          />
-                        ))}
+                    )}
+
+                    {variants.length > 0 && (
+                      <div className="mt-4">
+                        <div className="mb-2 text-sm font-medium">
+                          Color: {variant?.color?.name}
+                        </div>
+                        <div className="flex gap-2">
+                          {variants.map((v: any, i: number) => (
+                            <button
+                              key={i}
+                              onClick={() => {
+                                setVariantIdx(i);
+                                setImgIdx(0);
+                              }}
+                              className={`h-7 w-7 rounded-full border-2 transition ${
+                                i === variantIdx
+                                  ? 'border-black ring-2 ring-offset-2 ring-black'
+                                  : 'border-gray-300'
+                              }`}
+                              style={{
+                                backgroundColor: v.color?.code || '#ccc',
+                              }}
+                            />
+                          ))}
+                        </div>
                       </div>
+                    )}
+
+                    <div className="mt-4 flex items-center gap-2">
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        onClick={() => setQty((q) => Math.max(1, q - 1))}
+                      >
+                        <Minus size={16} />
+                      </Button>
+                      <span className="w-6 text-center">{qty}</span>
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        onClick={() => setQty((q) => q + 1)}
+                      >
+                        <Plus size={16} />
+                      </Button>
                     </div>
-                  )}
 
-                  <div className="mt-2 flex items-center gap-2">
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      onClick={() => setQty((q) => Math.max(1, q - 1))}
-                    >
-                      <Minus size={16} />
-                    </Button>
-                    <span className="w-6 text-center">{qty}</span>
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      onClick={() => setQty((q) => q + 1)}
-                    >
-                      <Plus size={16} />
-                    </Button>
+                    <div className="hidden md:block mt-6">
+                      <Button className="w-full bg-black text-white hover:bg-gray-800">
+                        Add to Cart
+                      </Button>
+                    </div>
                   </div>
-                </div>
+                </>
+              )}
+
+              {/* Mobile Add to Cart */}
+              <div className="md:hidden fixed bottom-0 left-0 right-0 p-4 bg-white border-t z-50">
+                <Button className="w-full bg-black text-white hover:bg-gray-800">
+                  Add to Cart
+                </Button>
               </div>
-            )}
-            <div className="md:hidden fixed bottom-0 left-0 right-0 p-4 bg-white border-t z-50">
-              <Button className="w-full bg-black text-white hover:bg-gray-800">
-                Add to Cart
-              </Button>
-            </div>{' '}
-            <div className="hidden md:block px-8 pb-8">
-              <Button className="mt-4 w-full bg-black text-white hover:bg-gray-800">
-                Add to Cart
-              </Button>
             </div>
           </motion.div>
         </DialogPrimitive.Content>

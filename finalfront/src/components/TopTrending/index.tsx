@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import ShopProductsCard from '@/components/ShopProducts';
 import MySlider from '@/components/ProductSliders';
 import { getApi } from '@/http/api';
+import ShopProductsCard from '../ShopProducts/ShopProductsCard';
 
 interface Category {
   _id: string;

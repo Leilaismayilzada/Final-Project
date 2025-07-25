@@ -3,7 +3,7 @@
 import BrandsSection from '@/components/BrandsSection';
 import MySlider from '@/components/ProductSliders';
 import ShopOurFavourites from '@/components/ShopOurFavourites';
-import ShopProductsCard from '@/components/ShopProducts';
+import ShopProductsCard from '@/components/ShopProducts/ShopProductsCard';
 import TopTrending from '@/components/TopTrending';
 import HeroSection from '@/components/VIdeoSection';
 import { getApi } from '@/http/api';
@@ -34,9 +34,7 @@ const page = async () => {
           />
         ))}
       </MySlider>
-      {/* Background video section */}
       <HeroSection />
-      {/* Brand logos or partners */}
       <BrandsSection />
     </div>
   );
