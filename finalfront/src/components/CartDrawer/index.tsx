@@ -3,29 +3,18 @@
 import React from 'react';
 import { Drawer } from 'vaul';
 import { Button } from '@/components/ui/button';
-import { X } from 'lucide-react';
+import { X, Trash, Plus, Minus } from 'lucide-react';
 import Image from 'next/image';
-
-interface CartItem {
-  name: string;
-  imageUrl: string;
-  price: number;
-  quantity: number;
-}
+import { useCartStore } from '@/store/useCartStore';
 
 interface CartDrawerProps {
   open: boolean;
   onClose: () => void;
-  items: CartItem[];
-  subtotal: number;
 }
 
-const CartDrawer: React.FC<CartDrawerProps> = ({
-  open,
-  onClose,
-  items,
-  subtotal,
-}) => {
+const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
+  const { items, subtotal, updateQuantity, removeItem } = useCartStore();
+
   return (
     <Drawer.Root open={open} onClose={onClose} direction="right">
       <Drawer.Portal>
@@ -59,6 +48,32 @@ const CartDrawer: React.FC<CartDrawerProps> = ({
                       <p className="text-sm text-gray-500">
                         {item.quantity} × ${item.price.toFixed(2)}
                       </p>
+
+                      <div className="flex items-center gap-2 mt-2">
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() =>
+                            updateQuantity(idx, Math.max(1, item.quantity - 1))
+                          }
+                        >
+                          <Minus size={14} />
+                        </Button>
+                        <span className="px-2 text-sm">{item.quantity}</span>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => updateQuantity(idx, item.quantity + 1)}
+                        >
+                          <Plus size={14} />
+                        </Button>
+                        <button
+                          onClick={() => removeItem(idx)}
+                          className="ml-auto text-red-500 hover:text-red-700"
+                        >
+                          <Trash size={18} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}

@@ -9,8 +9,9 @@ interface Category {
   _id: string;
   name: string;
 }
-
-interface ProductVariant {
+// types/Product.ts
+export interface ProductVariant {
+  _id: string;
   color?: { name: string; code: string };
   size?: { name: string };
   stock?: number;
@@ -25,6 +26,17 @@ interface Product {
   hoverImgUrl?: string;
   price: number;
   discountPrice?: number;
+  variants?: ProductVariant[];
+}
+
+interface ProductsCardsProps {
+  id: string;
+  name: string;
+  imageUrl: string;
+  hoverImgUrl?: string;
+  description?: string;
+  price: number | string;
+  discountPrice?: number | string;
   variants?: ProductVariant[];
 }
 
@@ -137,7 +149,7 @@ const TopTrending = () => {
                   hoverImgUrl={product.hoverImgUrl}
                   price={product.price}
                   discountPrice={product.discountPrice}
-                  variants={product.variants}
+                  variants={product.variants ?? []}
                 />
               ))}
             </MySlider>

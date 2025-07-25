@@ -6,10 +6,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ShoppingBag, Heart, Search } from 'lucide-react';
 import ProductDetailModal from '../ProductModel';
-import { Drawer } from 'vaul';
 import { Button } from '@/components/ui/button';
-import { X } from 'lucide-react';
 import { useCartStore } from '@/store/useCartStore';
+import CartDrawer from '@/components/CartDrawer'; // ✅ shared drawer
 
 export interface ProductVariant {
   _id: string;
@@ -44,7 +43,7 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
   const [openQuickView, setOpenQuickView] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const { items, subtotal, addItem } = useCartStore();
+  const { addItem } = useCartStore();
 
   const variant = activeIdx > -1 ? variants[activeIdx] : null;
 
@@ -98,67 +97,10 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
         productId={id}
       />
 
-      <Drawer.Root
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        direction="right"
-      >
-        <Drawer.Portal>
-          <Drawer.Overlay className="fixed inset-0 bg-black/40 z-40" />
-          <Drawer.Content className="fixed right-0 top-0 h-full w-[400px] bg-white shadow-2xl z-50 flex flex-col">
-            <div className="p-6 border-b flex justify-between items-center">
-              <h2 className="text-lg font-semibold">Cart</h2>
-              <Button variant="ghost" onClick={() => setDrawerOpen(false)}>
-                <X />
-              </Button>
-            </div>
+      {/* ✅ Shared Cart Drawer */}
+      <CartDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
 
-            <div className="flex-1 overflow-y-auto p-6">
-              {items.length === 0 ? (
-                <p className="text-gray-500 text-center mt-10">Cart is empty</p>
-              ) : (
-                <div className="space-y-6">
-                  {items.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-4">
-                      <div className="relative w-16 h-16 shrink-0">
-                        <Image
-                          src={item.imageUrl}
-                          alt={item.name}
-                          fill
-                          className="rounded object-cover"
-                        />
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-medium text-sm">{item.name}</p>
-                        <p className="text-sm text-gray-500">
-                          {item.quantity} × ${item.price.toFixed(2)}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="p-6 border-t">
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-base font-medium">Subtotal</span>
-                <span className="text-base font-bold">
-                  ${subtotal.toFixed(2)}
-                </span>
-              </div>
-              <Button className="w-full bg-black text-white hover:bg-gray-900">
-                Checkout
-              </Button>
-              <Button variant="outline" className="w-full mt-2">
-                View Cart
-              </Button>
-            </div>
-          </Drawer.Content>
-        </Drawer.Portal>
-      </Drawer.Root>
-
-      {/* Card view */}
+      {/* Card View */}
       <div className="flex flex-col group">
         <Link href={`/product/${id}`}>
           <div className="relative h-[300px] w-full overflow-hidden cursor-pointer">
@@ -176,6 +118,7 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
                 className="object-cover absolute top-0 left-0 opacity-0 scale-95 transition-all duration-500 ease-in-out group-hover:opacity-100 group-hover:scale-100"
               />
             )}
+
             {discountPercent > 0 && (
               <span className="absolute top-2 left-2 z-10 bg-[#e87e3c] text-white text-xs font-semibold px-2 py-1 rounded-sm">
                 -{discountPercent}%
@@ -184,7 +127,7 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
 
             <div className="absolute inset-0 z-10 flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100 transition">
               <button
-                title="Add Products"
+                title="Add to Cart"
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -201,7 +144,7 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
                 <Heart size={18} />
               </button>
               <button
-                title="Tez baxış"
+                title="Quick View"
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -239,6 +182,7 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
             )}
           </div>
 
+          {/* Variant Colors */}
           {variants.length > 0 && (
             <div className="mt-3 flex gap-3">
               {variants.map((v, idx) => {
