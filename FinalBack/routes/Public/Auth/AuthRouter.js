@@ -1,7 +1,12 @@
-const { getAuthController, getAuthByIdController, AuthLoginController, AuthLogoutController, RegisterController } = require("../../controllers/Auth/AuthController");
+const {
+  getAuthController,
+  getAuthByIdController,
+  AuthLoginController,
+  AuthLogoutController,
+  RegisterController,
+} = require("../../../controllers/Auth/AuthController");
 
 const router = require("express").Router();
-
 
 router.get("/", getAuthController);
 router.get("/:id", getAuthByIdController);

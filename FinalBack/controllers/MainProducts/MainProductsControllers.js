@@ -20,7 +20,6 @@ const getProductController = async (req, res) => {
 
   try {
     const baseStages = [
-      // Variant lookup
       {
         $lookup: {
           from: "productvariants",
@@ -39,7 +38,7 @@ const getProductController = async (req, res) => {
                 as: "color",
               },
             },
-            { $unwind: { path: "$color", preserveNullAndEmptyArrays: false } },
+            { $unwind: "$color" },
             {
               $lookup: {
                 from: "productsizes",
@@ -48,13 +47,11 @@ const getProductController = async (req, res) => {
                 as: "size",
               },
             },
-            { $unwind: { path: "$size", preserveNullAndEmptyArrays: false } },
+            { $unwind: "$size" },
           ],
           as: "variants",
         },
       },
-
-      // Category lookup
       {
         $lookup: {
           from: "productcategories",
@@ -64,7 +61,6 @@ const getProductController = async (req, res) => {
         },
       },
       { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
-
       {
         $addFields: {
           realPrice: {
@@ -81,64 +77,69 @@ const getProductController = async (req, res) => {
           },
         },
       },
-
       {
         $match: {
           ...(category && {
             "category._id": new mongoose.Types.ObjectId(category),
           }),
-          ...(maxPrice && !isNaN(Number(maxPrice)) && {
-            realPrice: { $lte: Number(maxPrice) },
-          }),
+          ...(maxPrice &&
+            !isNaN(Number(maxPrice)) && {
+              realPrice: { $lte: Number(maxPrice) },
+            }),
         },
       },
       {
         $addFields: {
           variants: {
-            $filter: {
-              input: "$variants",
-              as: "variant",
-              cond: {
-                $and: [
-                  color
-                    ? {
-                        $eq: [
-                          "$$variant.color._id",
-                          new mongoose.Types.ObjectId(color),
-                        ],
-                      }
-                    : { $literal: true },
-                  size
-                    ? {
-                        $eq: [
-                          "$$variant.size._id",
-                          new mongoose.Types.ObjectId(size),
-                        ],
-                      }
-                    : { $literal: true },
-                  inStock === "true"
-                    ? { $gt: ["$$variant.stock", 0] }
-                    : { $literal: true },
-                ],
+            $map: {
+              input: {
+                $filter: {
+                  input: "$variants",
+                  as: "variant",
+                  cond: {
+                    $and: [
+                      color
+                        ? {
+                            $eq: [
+                              "$$variant.color._id",
+                              new mongoose.Types.ObjectId(color),
+                            ],
+                          }
+                        : { $literal: true },
+                      size
+                        ? {
+                            $eq: [
+                              "$$variant.size._id",
+                              new mongoose.Types.ObjectId(size),
+                            ],
+                          }
+                        : { $literal: true },
+                      inStock === "true"
+                        ? { $gt: ["$$variant.stock", 0] }
+                        : { $literal: true },
+                    ],
+                  },
+                },
+              },
+              as: "v",
+              in: {
+                _id: "$$v._id",
+                color: "$$v.color",
+                size: "$$v.size",
+                stock: "$$v.stock",
+                imageUrl: "$$v.imageUrl",
+                hoverImgUrl: "$$v.hoverImgUrl",
               },
             },
           },
         },
       },
-
       { $match: { variants: { $ne: [] } } },
-      {
-        $group: {
-          _id: "$_id",
-          doc: { $first: "$$ROOT" },
-        },
-      },
-      { $replaceRoot: { newRoot: "$doc" } },
+      { $sort: sortStage },
     ];
 
     const dataPromise = productSchema.aggregate([
       ...baseStages,
-      { $sort: sortStage },
       { $skip: skip },
       { $limit: limit },
     ]);
@@ -149,8 +150,7 @@ const getProductController = async (req, res) => {
     ]);
 
     const [data, totalArr] = await Promise.all([dataPromise, countPromise]);
-    const totalDocs = totalArr[0]?.count ?? 0;
-    const totalPages = Math.max(1, Math.ceil(totalDocs / limit));
+    const totalDocs = totalArr[0]?.count || 0;
 
     res.status(200).json({
       data,
@@ -160,9 +160,7 @@ const getProductController = async (req, res) => {
       message: "Filtered products fetched",
     });
   } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Fetch error", error: error.message });
+    res.status(500).json({ message: "Fetch error", error: error.message });
   }
 };
 
@@ -186,10 +184,9 @@ const getMaxPriceController = async (req, res) => {
 
 const getProductByIdController = async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ message: "Invalid id" });
 
   try {
-    const pipeline = [
+    const product = await productSchema.aggregate([
       { $match: { _id: new mongoose.Types.ObjectId(id) } },
       {
         $lookup: {
@@ -205,7 +202,7 @@ const getProductByIdController = async (req, res) => {
                 as: "color",
               },
             },
-            { $unwind: { path: "$color", preserveNullAndEmptyArrays: true } },
+            { $unwind: "$color" },
             {
               $lookup: {
                 from: "productsizes",
@@ -214,7 +211,7 @@ const getProductByIdController = async (req, res) => {
                 as: "size",
               },
             },
-            { $unwind: { path: "$size", preserveNullAndEmptyArrays: true } },
+            { $unwind: "$size" },
           ],
           as: "variants",
         },
@@ -228,51 +225,77 @@ const getProductByIdController = async (req, res) => {
         },
       },
       { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
-      {
-        $lookup: {
-          from: "brands",
-          localField: "brandId",
-          foreignField: "_id",
-          as: "brand",
-        },
-      },
-      { $unwind: { path: "$brand", preserveNullAndEmptyArrays: true } },
-      { $limit: 1 },
-    ];
+    ]);
 
-    const result = await productSchema.aggregate(pipeline);
-    if (!result.length) return res.status(404).json({ message: "Product not found" });
+    if (!product.length) {
+      return res.status(404).json({ message: "Product not found" });
+    }
 
-    res.status(200).json(result[0]);
+    res.status(200).json(product[0]);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching product", error: error.message });
+    res.status(500).json({ message: "Fetch error", error: error.message });
   }
 };
 
 const createProductController = async (req, res) => {
-  const { name, descriptionModel, imageUrl, hoverImgUrl, price, discountPrice, categoryId, variants = [] } = req.body;
+  const {
+    name,
+    descriptionModel,
+    imageUrl,
+    hoverImgUrl,
+    price,
+    discountPrice,
+    categoryId,
+    variants = [],
+  } = req.body;
 
   try {
     const category = await productCategorySchema.findById(categoryId);
-    if (!category) return res.status(400).json({ message: "Category not found" });
+    if (!category)
+      return res.status(400).json({ message: "Category not found" });
 
-    const product = await productSchema.create({ name, descriptionModel, imageUrl, hoverImgUrl, price, discountPrice, categoryId });
+    const product = await productSchema.create({
+      name,
+      descriptionModel,
+      imageUrl,
+      hoverImgUrl,
+      price,
+      discountPrice,
+      categoryId,
+    });
 
     const createdVariants = [];
     for (const v of variants) {
       const { colorId, sizeId, imageUrl: vImg, hoverImgUrl: vHover, stock } = v;
       if (!colorId || !sizeId || stock == null) continue;
 
-      const [color, size] = await Promise.all([colorSchema.findById(colorId), productSizeSchema.findById(sizeId)]);
+      const [color, size] = await Promise.all([
+        colorSchema.findById(colorId),
+        productSizeSchema.findById(sizeId),
+      ]);
       if (!color || !size) continue;
 
-      const variant = await productVariantSchema.create({ productId: product._id, colorId, sizeId, imageUrl: vImg, hoverImgUrl: vHover, stock });
+      const variant = await productVariantSchema.create({
+        productId: product._id,
+        colorId,
+        sizeId,
+        imageUrl: vImg,
+        hoverImgUrl: vHover,
+        stock,
+      });
       createdVariants.push(variant);
     }
 
-    res.status(201).json({ data: { product, variants: createdVariants }, message: "Product and variants created successfully" });
+    res
+      .status(201)
+      .json({
+        data: { product, variants: createdVariants },
+        message: "Product and variants created successfully",
+      });
   } catch (error) {
-    res.status(400).json({ message: "Product not created", error: error.message });
+    res
+      .status(400)
+      .json({ message: "Product not created", error: error.message });
   }
 };
 
@@ -283,9 +306,16 @@ const deleteProductController = async (req, res) => {
     if (!deleted) return res.status(404).json({ message: "Product not found" });
 
     await productVariantSchema.deleteMany({ productId: id });
-    res.status(200).json({ data: deleted, message: "Product and its variants deleted successfully" });
+    res
+      .status(200)
+      .json({
+        data: deleted,
+        message: "Product and its variants deleted successfully",
+      });
   } catch (error) {
-    res.status(500).json({ message: "Error deleting product", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Error deleting product", error: error.message });
   }
 };
 
@@ -295,7 +325,8 @@ const getProductsByVariantColor = async (req, res) => {
   const limit = parseInt(req.query.limit) || 10;
   const skip = (page - 1) * limit;
 
-  if (!mongoose.Types.ObjectId.isValid(colorId)) return res.status(400).json({ message: "Invalid colorId" });
+  if (!mongoose.Types.ObjectId.isValid(colorId))
+    return res.status(400).json({ message: "Invalid colorId" });
 
   try {
     const pipeline = [
@@ -353,16 +384,31 @@ const getProductsByVariantColor = async (req, res) => {
             as: "variants",
           },
         },
-        { $match: { "variants.colorId": new mongoose.Types.ObjectId(colorId) } },
+        {
+          $match: { "variants.colorId": new mongoose.Types.ObjectId(colorId) },
+        },
         { $count: "count" },
       ]),
     ]);
 
     const totalDocs = totalArr[0]?.count || 0;
 
-    res.status(200).json({ data: products, total: Math.ceil(totalDocs / limit), page, limit, message: "Filtered products by variant color" });
+    res
+      .status(200)
+      .json({
+        data: products,
+        total: Math.ceil(totalDocs / limit),
+        page,
+        limit,
+        message: "Filtered products by variant color",
+      });
   } catch (error) {
-    res.status(500).json({ message: "Error fetching filtered products", error: error.message });
+    res
+      .status(500)
+      .json({
+        message: "Error fetching filtered products",
+        error: error.message,
+      });
   }
 };
 
@@ -449,7 +495,6 @@ const updateProductController = async (req, res) => {
   }
 };
 
-
 module.exports = {
   getProductController,
   createProductController,
@@ -457,5 +502,5 @@ module.exports = {
   getProductsByVariantColor,
   updateProductController,
   getProductByIdController,
-  getMaxPriceController
+  getMaxPriceController,
 };

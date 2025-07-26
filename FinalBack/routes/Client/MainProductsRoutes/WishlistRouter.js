@@ -2,7 +2,6 @@
 
 // const router = require("express").Router();
 
-
 // router.use(require("../../middleware/auth"));
 // router.get("/", getWishlist);
 
