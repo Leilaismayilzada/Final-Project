@@ -1,3 +1,4 @@
+// routes/Public/publicRoutes.js
 const {
   getAuthController,
   getAuthByIdController,

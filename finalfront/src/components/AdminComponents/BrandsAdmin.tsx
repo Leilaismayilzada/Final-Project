@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Plus, Pencil, Trash2 } from "lucide-react";
-import { getApi, createApiData, editApuDataById, deleteApi } from "@/http/api";
-import CustomDialog from "@/components/Dialog";
-import LoadingApiData from "@/components/Loading/Isloading";
-import { QUERY_KEYS_BRANDS } from "@/http/queryKeys";
+import React, { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { getApi, createApiData, editApuDataById, deleteApi } from '@/http/api';
+import CustomDialog from '@/components/Dialog';
+import LoadingApiData from '@/components/Loading/Isloading';
+import { QUERY_KEYS_BRANDS } from '@/http/queryKeys';
 
 type Brand = { _id: string; imageUrl: string };
 
@@ -15,7 +15,7 @@ export default function AdminBrands() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState({ imageUrl: "" });
+  const [form, setForm] = useState({ imageUrl: '' });
 
   const {
     data: brands,
@@ -23,28 +23,28 @@ export default function AdminBrands() {
     isError,
   } = useQuery({
     queryKey: [QUERY_KEYS_BRANDS.getBrands],
-    queryFn: () => getApi("/api/brands").then((r) => r.data as Brand[]),
+    queryFn: () => getApi('/api/brands').then((r) => r.data as Brand[]),
   });
   const createBrand = useMutation({
-    mutationFn: (b: Partial<Brand>) => createApiData("/api/brands", b),
+    mutationFn: (b: Partial<Brand>) => createApiData('/admin/brands', b),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [QUERY_KEYS_BRANDS.getBrands] });
-      toast.success("Brand created");
+      toast.success('Brand created');
       handleClose();
     },
   });
 
   const updateBrand = useMutation({
-    mutationFn: (b: Brand) => editApuDataById("/api/brands", b._id, b),
+    mutationFn: (b: Brand) => editApuDataById('/admin/brands', b._id, b),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [QUERY_KEYS_BRANDS.getBrands] });
-      toast.success("Brand updated");
+      toast.success('Brand updated');
       handleClose();
     },
   });
 
   const deleteBrand = useMutation({
-    mutationFn: (id: string) => deleteApi("/api/brands", id),
+    mutationFn: (id: string) => deleteApi('/admin/brands', id),
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: [QUERY_KEYS_BRANDS.getBrands] }),
   });
@@ -52,12 +52,12 @@ export default function AdminBrands() {
   function handleClose() {
     setOpen(false);
     setEditingId(null);
-    setForm({ imageUrl: "" });
+    setForm({ imageUrl: '' });
   }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.imageUrl.trim()) return toast.error("Image URL is required");
+    if (!form.imageUrl.trim()) return toast.error('Image URL is required');
     editingId
       ? updateBrand.mutate({ ...form, _id: editingId })
       : createBrand.mutate(form);
@@ -126,7 +126,7 @@ export default function AdminBrands() {
                     </button>
                     <button
                       onClick={() =>
-                        confirm("Delete brand?") && deleteBrand.mutate(b._id)
+                        confirm('Delete brand?') && deleteBrand.mutate(b._id)
                       }
                       className="text-red-500 hover:text-red-300"
                     >
@@ -143,7 +143,7 @@ export default function AdminBrands() {
         <CustomDialog
           open={open}
           setOpen={setOpen}
-          header={editingId ? "Edit Brand" : "Add Brand"}
+          header={editingId ? 'Edit Brand' : 'Add Brand'}
         >
           <form onSubmit={handleSubmit} className="space-y-4 mt-4">
             <div>
@@ -166,11 +166,11 @@ export default function AdminBrands() {
               >
                 {editingId
                   ? updateBrand.isPending
-                    ? "Updating..."
-                    : "Update Brand"
+                    ? 'Updating...'
+                    : 'Update Brand'
                   : createBrand.isPending
-                  ? "Creating..."
-                  : "Add Brand"}
+                    ? 'Creating...'
+                    : 'Add Brand'}
               </button>
             </div>
           </form>

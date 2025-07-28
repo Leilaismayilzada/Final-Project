@@ -1,24 +1,24 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import { createApiData, getApi, editApuDataById, deleteApi } from "@/http/api";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
-import CustomDialog from "../Dialog";
-import { QUERY_KEYS_PRODUCTS } from "@/http/queryKeys";
-import LoadingApiData from "../Loading/Isloading";
-import { toast } from "sonner";
+import React, { useState } from 'react';
+import { createApiData, getApi, editApuDataById, deleteApi } from '@/http/api';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
+import CustomDialog from '../Dialog';
+import { QUERY_KEYS_PRODUCTS } from '@/http/queryKeys';
+import LoadingApiData from '../Loading/Isloading';
+import { toast } from 'sonner';
 
 const AdminProductColor = () => {
   const queryClient = useQueryClient();
   const [openDialog, setOpenDialog] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", code: "" });
+  const [form, setForm] = useState({ name: '', code: '' });
 
   const { data: productColorData, isLoading } = useQuery({
     queryKey: [QUERY_KEYS_PRODUCTS.getProductsColors],
-    queryFn: () => getApi("api/mainproducts/colors"),
+    queryFn: () => getApi('api/mainproducts/colors'),
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -26,7 +26,7 @@ const AdminProductColor = () => {
   };
 
   const resetForm = () => {
-    setForm({ name: "", code: "" });
+    setForm({ name: '', code: '' });
     setEditId(null);
     setIsEditing(false);
   };
@@ -34,22 +34,22 @@ const AdminProductColor = () => {
   const createColorMutation = useMutation({
     mutationKey: [QUERY_KEYS_PRODUCTS.createProductColor],
     mutationFn: (data: any) =>
-      createApiData("api/mainproducts/color/create", data),
+      createApiData('admin/mainproducts/color/create', data),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS_PRODUCTS.getProductsColors],
       });
       setOpenDialog(false);
       resetForm();
-      toast.success("Color created successfully");
+      toast.success('Color created successfully');
     },
-    onError: () => toast.error("Failed to create color"),
+    onError: () => toast.error('Failed to create color'),
   });
 
   const updateColorMutation = useMutation({
-    mutationKey: ["updateProductColor"],
+    mutationKey: ['updateProductColor'],
     mutationFn: (data: any) =>
-      editApuDataById("api/mainproducts/color/update", data._id, {
+      editApuDataById('admin/mainproducts/color/update', data._id, {
         name: data.name,
         code: data.code,
       }),
@@ -59,21 +59,21 @@ const AdminProductColor = () => {
       });
       setOpenDialog(false);
       resetForm();
-      toast.success("Color updated successfully");
+      toast.success('Color updated successfully');
     },
-    onError: () => toast.error("Failed to update color"),
+    onError: () => toast.error('Failed to update color'),
   });
 
   const deleteColorMutation = useMutation({
-    mutationKey: ["deleteProductColor"],
-    mutationFn: (id: string) => deleteApi("api/mainproducts/color", id),
+    mutationKey: ['deleteProductColor'],
+    mutationFn: (id: string) => deleteApi('admin/mainproducts/color', id),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS_PRODUCTS.getProductsColors],
       });
-      toast.success("Color deleted successfully");
+      toast.success('Color deleted successfully');
     },
-    onError: () => toast.error("Failed to delete color"),
+    onError: () => toast.error('Failed to delete color'),
   });
 
   const handleEdit = (color: any) => {
@@ -84,7 +84,7 @@ const AdminProductColor = () => {
   };
 
   const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this color?")) {
+    if (confirm('Are you sure you want to delete this color?')) {
       deleteColorMutation.mutate(id);
     }
   };
@@ -92,7 +92,7 @@ const AdminProductColor = () => {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!form.name.trim() || !form.code.trim()) {
-      toast.error("Fill all fields");
+      toast.error('Fill all fields');
       return;
     }
 
@@ -185,7 +185,7 @@ const AdminProductColor = () => {
           setOpenDialog(val);
           if (!val) resetForm();
         }}
-        header={isEditing ? "Edit Product Color" : "Add New Product Color"}
+        header={isEditing ? 'Edit Product Color' : 'Add New Product Color'}
       >
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
@@ -219,11 +219,11 @@ const AdminProductColor = () => {
             >
               {isEditing
                 ? updateColorMutation.isPending
-                  ? "Updating..."
-                  : "Update Color"
+                  ? 'Updating...'
+                  : 'Update Color'
                 : createColorMutation.isPending
-                ? "Creating..."
-                : "Add Color"}
+                  ? 'Creating...'
+                  : 'Add Color'}
             </button>
           </div>
         </form>

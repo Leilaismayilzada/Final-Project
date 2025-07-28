@@ -1,3 +1,4 @@
+// api.ts
 import axios from 'axios';
 
 const Http = axios.create({
@@ -43,21 +44,33 @@ export const editApuDataById = async (
   id: string,
   payload: any,
 ) => {
-  const res = await Http.put(`${url}/${id}`, payload);
-  return res.data;
+  try {
+    const res = await Http.put(`${url}/${id}`, payload);
+    return res.data;
+  } catch (error) {
+    console.error('Error editing data:', error);
+    throw error;
+  }
 };
 
 export const handleLoginApi = async (url: string, payload: any) => {
   const res = await Http.post(url, payload);
   return res.data;
 };
+
 export const handleRegisterApi = async (url: string, payload: any) => {
   const res = await Http.post(url, payload);
   return res.data;
 };
+
 export const HandleLogoutApi = async (url: string, payload: any) => {
-  const res = await Http.post(url, payload);
-  return res.data;
+  try {
+    const res = await Http.post(url, payload);
+    return res.data;
+  } catch (error) {
+    console.error('Logout API error:', error);
+    throw error;
+  }
 };
 
 export const addToCartApi = async (data: {
@@ -66,6 +79,16 @@ export const addToCartApi = async (data: {
   variantId: string;
   quantity: number;
 }) => {
-  const res = await axios.post('/api/cart/add', data);
+  const res = await Http.post('/cart/add', data);
+  return res.data;
+};
+
+export const updateCartItem = async (itemId: string, quantity: number) => {
+  const res = await Http.put(`/cart/${itemId}`, { quantity });
+  return res.data;
+};
+
+export const removeCartItem = async (itemId: string) => {
+  const res = await Http.delete(`/cart/remove/${itemId}`);
   return res.data;
 };

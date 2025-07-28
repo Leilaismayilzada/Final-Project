@@ -1,18 +1,35 @@
-// import { NextResponse } from "next/server";
-// import type { NextRequest } from "next/server";
-// import { cookies } from "next/headers";
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { jwt } from 'jsonwebtoken';
 
-// const protectedRoutes = ["/admin"];
+const JWT_SECRET = process.env.JWT_SECRET || 'sjakajlisajsaljsahsg';
 
-// export async function middleware(req: NextRequest) {
-//     const cookieStore = await cookies();
-//     const token = cookieStore.get("token")?.value;
-//     const { pathname } = req.nextUrl;
+export function middleware(req: NextRequest) {
+  const token = req.cookies.get('token')?.value;
 
-//     if (protectedRoutes.includes(pathname) && !token) {
-//         const absoluteURL = new URL("/login", req.nextUrl.origin);
-//         return NextResponse.redirect(absoluteURL);
-//     }
+  if (req.nextUrl.pathname.startsWith('/admin')) {
+    if (!token) {
+      const loginURL = new URL('/login', req.nextUrl.origin);
+      loginURL.searchParams.set('callback', req.nextUrl.pathname);
+      return NextResponse.redirect(loginURL);
+    }
 
-//     return NextResponse.next();
-// }
+    try {
+      const decoded: any = jwt.verify(token, JWT_SECRET);
+
+      if (decoded.role !== 'admin') {
+        // redirect clients away from admin
+        return NextResponse.redirect(new URL('/', req.nextUrl.origin));
+      }
+    } catch (err) {
+      console.error('JWT verification failed:', err);
+      return NextResponse.redirect(new URL('/login', req.nextUrl.origin));
+    }
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ['/admin/:path*'],
+};

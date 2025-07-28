@@ -1,24 +1,24 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import { createApiData, getApi, editApuDataById, deleteApi } from "@/http/api";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
-import CustomDialog from "../Dialog";
-import { QUERY_KEYS_PRODUCTS } from "@/http/queryKeys";
-import LoadingApiData from "../Loading/Isloading";
-import { toast } from "sonner";
+import React, { useState } from 'react';
+import { createApiData, getApi, editApuDataById, deleteApi } from '@/http/api';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
+import CustomDialog from '../Dialog';
+import { QUERY_KEYS_PRODUCTS } from '@/http/queryKeys';
+import LoadingApiData from '../Loading/Isloading';
+import { toast } from 'sonner';
 
 const AdminProductSize = () => {
   const queryClient = useQueryClient();
   const [openDialog, setOpenDialog] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "" });
+  const [form, setForm] = useState({ name: '' });
 
   const { data: productSizeData, isLoading } = useQuery({
     queryKey: [QUERY_KEYS_PRODUCTS.getProductsSizes],
-    queryFn: () => getApi("api/mainproducts/sizes"),
+    queryFn: () => getApi('api/mainproducts/sizes'),
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -26,7 +26,7 @@ const AdminProductSize = () => {
   };
 
   const resetForm = () => {
-    setForm({ name: "" });
+    setForm({ name: '' });
     setEditId(null);
     setIsEditing(false);
   };
@@ -34,22 +34,22 @@ const AdminProductSize = () => {
   const createSizeMutation = useMutation({
     mutationKey: [QUERY_KEYS_PRODUCTS.createProductSize],
     mutationFn: (data: any) =>
-      createApiData("api/mainproducts/size/create", data),
+      createApiData('admin/mainproducts/size/create', data),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS_PRODUCTS.getProductsSizes],
       });
       setOpenDialog(false);
       resetForm();
-      toast.success("Size created successfully");
+      toast.success('Size created successfully');
     },
-    onError: () => toast.error("Failed to create size"),
+    onError: () => toast.error('Failed to create size'),
   });
 
   const updateSizeMutation = useMutation({
-    mutationKey: ["updateProductSize"],
+    mutationKey: ['updateProductSize'],
     mutationFn: (data: any) =>
-      editApuDataById("api/mainproducts/size/update", data._id, {
+      editApuDataById('admin/mainproducts/size/update', data._id, {
         name: data.name,
       }),
     onSuccess: () => {
@@ -58,21 +58,21 @@ const AdminProductSize = () => {
       });
       setOpenDialog(false);
       resetForm();
-      toast.success("Size updated successfully");
+      toast.success('Size updated successfully');
     },
-    onError: () => toast.error("Failed to update size"),
+    onError: () => toast.error('Failed to update size'),
   });
 
   const deleteSizeMutation = useMutation({
-    mutationKey: ["deleteProductSize"],
-    mutationFn: (id: string) => deleteApi("api/mainproducts/size", id),
+    mutationKey: ['deleteProductSize'],
+    mutationFn: (id: string) => deleteApi('admin/mainproducts/size', id),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS_PRODUCTS.getProductsSizes],
       });
-      toast.success("Size deleted successfully");
+      toast.success('Size deleted successfully');
     },
-    onError: () => toast.error("Failed to delete size"),
+    onError: () => toast.error('Failed to delete size'),
   });
 
   const handleEdit = (size: any) => {
@@ -83,7 +83,7 @@ const AdminProductSize = () => {
   };
 
   const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this size?")) {
+    if (confirm('Are you sure you want to delete this size?')) {
       deleteSizeMutation.mutate(id);
     }
   };
@@ -91,7 +91,7 @@ const AdminProductSize = () => {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!form.name.trim()) {
-      toast.error("Please fill in the size name");
+      toast.error('Please fill in the size name');
       return;
     }
 
@@ -171,7 +171,7 @@ const AdminProductSize = () => {
           setOpenDialog(val);
           if (!val) resetForm();
         }}
-        header={isEditing ? "Edit Product Size" : "Add New Product Size"}
+        header={isEditing ? 'Edit Product Size' : 'Add New Product Size'}
       >
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
@@ -194,11 +194,11 @@ const AdminProductSize = () => {
             >
               {isEditing
                 ? updateSizeMutation.isPending
-                  ? "Updating..."
-                  : "Update Size"
+                  ? 'Updating...'
+                  : 'Update Size'
                 : createSizeMutation.isPending
-                ? "Creating..."
-                : "Add Size"}
+                  ? 'Creating...'
+                  : 'Add Size'}
             </button>
           </div>
         </form>

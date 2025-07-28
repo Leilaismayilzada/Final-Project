@@ -6,68 +6,82 @@ export interface CartItem {
   imageUrl: string;
   price: number;
   quantity: number;
+  color?: string;
+  size?: string;
+  stock?: number;
 }
 
-interface CartStore {
+interface CartState {
   items: CartItem[];
-  subtotal: number;
   addItem: (item: CartItem) => void;
   removeItem: (index: number) => void;
   updateQuantity: (index: number, quantity: number) => void;
   clearCart: () => void;
+  getSubtotal: () => number;
 }
 
-export const useCartStore = create<CartStore>()(
+export const useCartStore = create<CartState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       items: [],
-      subtotal: 0,
-      addItem: (item) =>
-        set((state) => {
-          const existingIdx = state.items.findIndex(
-            (i) =>
-              i.name === item.name &&
-              i.imageUrl === item.imageUrl &&
-              i.price === item.price,
-          );
 
-          let newItems;
-          if (existingIdx !== -1) {
-            const updated = [...state.items];
-            updated[existingIdx].quantity += item.quantity;
-            newItems = updated;
-          } else {
-            newItems = [...state.items, item];
-          }
+      addItem: (item) => {
+        const currentItems = get().items;
 
-          const subtotal = newItems.reduce(
-            (acc, i) => acc + i.price * i.quantity,
-            0,
-          );
-          return { items: newItems, subtotal };
-        }),
+        const existingIndex = currentItems.findIndex(
+          (i) =>
+            i.name === item.name &&
+            i.color === item.color &&
+            i.size === item.size,
+        );
+
+        if (existingIndex !== -1) {
+          const existingItem = currentItems[existingIndex];
+          const combinedQty = existingItem.quantity + item.quantity;
+          const maxQty = item.stock ?? combinedQty;
+
+          const updated = [...currentItems];
+          updated[existingIndex].quantity = Math.min(combinedQty, maxQty);
+          set({ items: updated });
+        } else {
+          const newItem = {
+            ...item,
+            quantity: Math.min(item.quantity, item.stock ?? item.quantity),
+          };
+          set({ items: [...currentItems, newItem] });
+        }
+      },
+
       removeItem: (index) =>
         set((state) => {
-          const newItems = [...state.items];
-          newItems.splice(index, 1);
-          const subtotal = newItems.reduce(
-            (acc, i) => acc + i.price * i.quantity,
-            0,
-          );
-          return { items: newItems, subtotal };
+          const updated = [...state.items];
+          updated.splice(index, 1);
+          return { items: updated };
         }),
+
       updateQuantity: (index, quantity) =>
         set((state) => {
-          const newItems = [...state.items];
-          newItems[index].quantity = quantity;
-          const subtotal = newItems.reduce(
-            (acc, i) => acc + i.price * i.quantity,
-            0,
+          const updated = [...state.items];
+          const stock = updated[index].stock;
+
+          const newQuantity = Math.max(
+            1,
+            Math.min(quantity, stock ?? quantity),
           );
-          return { items: newItems, subtotal };
+          updated[index].quantity = newQuantity;
+
+          return { items: updated };
         }),
-      clearCart: () => set({ items: [], subtotal: 0 }),
+
+      clearCart: () => set({ items: [] }),
+
+      getSubtotal: () => {
+        const items = get().items;
+        return items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+      },
     }),
-    { name: 'cart-storage' },
+    {
+      name: 'cart-storage',
+    },
   ),
 );

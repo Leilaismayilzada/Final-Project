@@ -8,7 +8,7 @@ import { ShoppingBag, Heart, Search } from 'lucide-react';
 import ProductDetailModal from '../ProductModel';
 import { Button } from '@/components/ui/button';
 import { useCartStore } from '@/store/useCartStore';
-import CartDrawer from '@/components/CartDrawer'; // ✅ shared drawer
+import CartDrawer from '@/components/CartDrawer';
 
 export interface ProductVariant {
   _id: string;
@@ -67,7 +67,7 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
   const handleAddToCart = async () => {
     if (!variant) return;
 
-    await fetch('http://localhost:3000/api/cart/add', {
+    await fetch('http://localhost:3000/cart/add', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -84,6 +84,9 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
       imageUrl: variant.imageUrl,
       price: priceNum,
       quantity: 1,
+      color: variant.color?.name,
+      size: variant.size?.name,
+      stock: variant.stock ?? 0,
     });
 
     setDrawerOpen(true);
@@ -95,12 +98,12 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
         open={openQuickView}
         onClose={() => setOpenQuickView(false)}
         productId={id}
+        onAddedToCart={() => {
+          setDrawerOpen(true);
+          setOpenQuickView(false);
+        }}
       />
-
-      {/* ✅ Shared Cart Drawer */}
       <CartDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
-
-      {/* Card View */}
       <div className="flex flex-col group">
         <Link href={`/product/${id}`}>
           <div className="relative h-[300px] w-full overflow-hidden cursor-pointer">
@@ -181,8 +184,6 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
               </span>
             )}
           </div>
-
-          {/* Variant Colors */}
           {variants.length > 0 && (
             <div className="mt-3 flex gap-3">
               {variants.map((v, idx) => {

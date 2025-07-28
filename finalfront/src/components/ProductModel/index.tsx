@@ -7,23 +7,27 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Button } from '@/components/ui/button';
 import { Minus, Plus, ChevronLeft, ChevronRight, Check, X } from 'lucide-react';
 import { getApi } from '@/http/api';
+import { useCartStore } from '@/store/useCartStore';
 
 interface ProductDetailModalProps {
   open: boolean;
   onClose: () => void;
   productId: string;
+  onAddedToCart?: () => void;
 }
 
 const ProductDetailModal = ({
   open,
   onClose,
   productId,
+  onAddedToCart,
 }: ProductDetailModalProps) => {
   const [product, setProduct] = useState<any | null>(null);
   const [loading, setLoading] = useState(false);
   const [variantIdx, setVariantIdx] = useState(0);
   const [imgIdx, setImgIdx] = useState(0);
   const [qty, setQty] = useState(1);
+  const { addItem } = useCartStore();
 
   useEffect(() => {
     if (!open || !productId) return;
@@ -59,6 +63,23 @@ const ProductDetailModal = ({
 
   const variants = product?.variants ?? [];
   const variant = variants[variantIdx];
+
+  const handleAddToCart = () => {
+    if (!variant || variant.stock < qty) return;
+
+    addItem({
+      name: product.name,
+      imageUrl: variant.imageUrl,
+      price: discount,
+      quantity: qty,
+      color: variant.color?.name,
+      size: variant.size?.name,
+      stock: variant.stock ?? 0,
+    });
+
+    onAddedToCart?.();
+    onClose();
+  };
 
   const sizeData = useMemo(() => {
     const map: Record<string, { idx: number; stock: number }> = {};
@@ -253,7 +274,11 @@ const ProductDetailModal = ({
                     </div>
 
                     <div className="hidden md:block mt-6">
-                      <Button className="w-full bg-black text-white hover:bg-gray-800">
+                      <Button
+                        className="w-full bg-black text-white hover:bg-gray-800"
+                        onClick={handleAddToCart}
+                        disabled={!variant || qty > (variant.stock ?? 0)}
+                      >
                         Add to Cart
                       </Button>
                     </div>
@@ -263,7 +288,11 @@ const ProductDetailModal = ({
 
               {/* Mobile Add to Cart */}
               <div className="md:hidden fixed bottom-0 left-0 right-0 p-4 bg-white border-t z-50">
-                <Button className="w-full bg-black text-white hover:bg-gray-800">
+                <Button
+                  className="w-full bg-black text-white hover:bg-gray-800"
+                  onClick={handleAddToCart}
+                  disabled={!variant || qty > (variant.stock ?? 0)}
+                >
                   Add to Cart
                 </Button>
               </div>

@@ -1,24 +1,24 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import { createApiData, getApi, editApuDataById, deleteApi } from "@/http/api";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
-import CustomDialog from "../Dialog";
-import { QUERY_KEYS_PRODUCTS } from "@/http/queryKeys";
-import LoadingApiData from "../Loading/Isloading";
-import { toast } from "sonner";
+import React, { useState } from 'react';
+import { createApiData, getApi, editApuDataById, deleteApi } from '@/http/api';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
+import CustomDialog from '../Dialog';
+import { QUERY_KEYS_PRODUCTS } from '@/http/queryKeys';
+import LoadingApiData from '../Loading/Isloading';
+import { toast } from 'sonner';
 
 const AdminProductCategory = () => {
   const queryClient = useQueryClient();
   const [openDialog, setOpenDialog] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", code: "" });
+  const [form, setForm] = useState({ name: '', code: '' });
 
   const { data: productCategoryData, isLoading } = useQuery({
     queryKey: [QUERY_KEYS_PRODUCTS.getProductsCategories],
-    queryFn: () => getApi("api/mainproducts/category"),
+    queryFn: () => getApi('api/mainproducts/category'),
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -26,7 +26,7 @@ const AdminProductCategory = () => {
   };
 
   const resetForm = () => {
-    setForm({ name: "", code: "" });
+    setForm({ name: '', code: '' });
     setEditId(null);
     setIsEditing(false);
   };
@@ -34,22 +34,22 @@ const AdminProductCategory = () => {
   const createCategoryMutation = useMutation({
     mutationKey: [QUERY_KEYS_PRODUCTS.createProductCategory],
     mutationFn: (data: any) =>
-      createApiData("api/mainproducts/category/create", data),
+      createApiData('admin/mainproducts/category/create', data),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS_PRODUCTS.getProductsCategories],
       });
       setOpenDialog(false);
       resetForm();
-      toast.success("Category created successfully");
+      toast.success('Category created successfully');
     },
-    onError: () => toast.error("Failed to create category"),
+    onError: () => toast.error('Failed to create category'),
   });
 
   const updateCategoryMutation = useMutation({
-    mutationKey: ["updateProductCategory"],
+    mutationKey: ['updateProductCategory'],
     mutationFn: (data: any) =>
-      editApuDataById("api/mainproducts/category/update", data._id, {
+      editApuDataById('admin/mainproducts/category/update', data._id, {
         name: data.name,
         code: data.code,
       }),
@@ -59,21 +59,21 @@ const AdminProductCategory = () => {
       });
       setOpenDialog(false);
       resetForm();
-      toast.success("Category updated successfully");
+      toast.success('Category updated successfully');
     },
-    onError: () => toast.error("Failed to update category"),
+    onError: () => toast.error('Failed to update category'),
   });
 
   const deleteCategoryMutation = useMutation({
-    mutationKey: ["deleteProductCategory"],
-    mutationFn: (id: string) => deleteApi("api/mainproducts/category", id),
+    mutationKey: ['deleteProductCategory'],
+    mutationFn: (id: string) => deleteApi('admin/mainproducts/category', id),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS_PRODUCTS.getProductsCategories],
       });
-      toast.success("Category deleted successfully");
+      toast.success('Category deleted successfully');
     },
-    onError: () => toast.error("Failed to delete category"),
+    onError: () => toast.error('Failed to delete category'),
   });
 
   const handleEdit = (category: any) => {
@@ -84,7 +84,7 @@ const AdminProductCategory = () => {
   };
 
   const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this category?")) {
+    if (confirm('Are you sure you want to delete this category?')) {
       deleteCategoryMutation.mutate(id);
     }
   };
@@ -92,7 +92,7 @@ const AdminProductCategory = () => {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!form.name.trim() || !form.code.trim()) {
-      toast.error("Fill all fields");
+      toast.error('Fill all fields');
       return;
     }
 
@@ -175,7 +175,7 @@ const AdminProductCategory = () => {
           if (!val) resetForm();
         }}
         header={
-          isEditing ? "Edit Product Category" : "Add New Product Category"
+          isEditing ? 'Edit Product Category' : 'Add New Product Category'
         }
       >
         <form onSubmit={handleSubmit}>
@@ -216,11 +216,11 @@ const AdminProductCategory = () => {
             >
               {isEditing
                 ? updateCategoryMutation.isPending
-                  ? "Updating..."
-                  : "Update Category"
+                  ? 'Updating...'
+                  : 'Update Category'
                 : createCategoryMutation.isPending
-                ? "Creating..."
-                : "Add Category"}
+                  ? 'Creating...'
+                  : 'Add Category'}
             </button>
           </div>
         </form>

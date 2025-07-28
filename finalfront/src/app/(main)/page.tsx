@@ -1,6 +1,7 @@
 // app/page.tsx
 
 import BrandsSection from '@/components/BrandsSection';
+import HeroSectionSlider from '@/components/HeroSection';
 import MySlider from '@/components/ProductSliders';
 import ShopOurFavourites from '@/components/ShopOurFavourites';
 import ShopProductsCard from '@/components/ShopProducts/ShopProductsCard';
@@ -14,7 +15,7 @@ const page = async () => {
 
   return (
     <div className="max-w-7xl mx-auto">
-      {' '}
+      <HeroSectionSlider />
       <TopTrending />
       <ShopOurFavourites />
       <h2 className="text-3xl md:text-4xl font-extralight text-center mt-16 mb-8 tracking-wide text-[#2c1b18]">

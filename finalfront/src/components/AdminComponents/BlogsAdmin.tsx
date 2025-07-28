@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { getApi, createApiData, editApuDataById, deleteApi } from "@/http/api";
-import { Plus } from "lucide-react";
-import CustomDialog from "../Dialog";
-import LoadingApiData from "../Loading/Isloading";
-import { QUERY_KEYS_BLOGS } from "@/http/queryKeys";
+import React, { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { getApi, createApiData, editApuDataById, deleteApi } from '@/http/api';
+import { Plus } from 'lucide-react';
+import CustomDialog from '../Dialog';
+import LoadingApiData from '../Loading/Isloading';
+import { QUERY_KEYS_BLOGS } from '@/http/queryKeys';
 
 const AdminBlogs = () => {
   const queryClient = useQueryClient();
@@ -15,84 +15,79 @@ const AdminBlogs = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState({
-    title: "",
-    content: "",
-    author: "",
-    category: "",
-    postDate: "",
-    imageUrl: "",
+    title: '',
+    content: '',
+    author: '',
+    category: '',
+    postDate: '',
+    imageUrl: '',
   });
 
   const { data: blogData, isLoading } = useQuery({
     queryKey: [QUERY_KEYS_BLOGS.getBlogs],
-    queryFn: () => getApi(`/blogs`),
+    queryFn: () => getApi('api/blogs'),
   });
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
   const resetForm = () => {
     setForm({
-      title: "",
-      content: "",
-      author: "",
-      category: "",
-      postDate: "",
-      imageUrl: "",
+      title: '',
+      content: '',
+      author: '',
+      category: '',
+      postDate: '',
+      imageUrl: '',
     });
     setEditId(null);
     setIsEditing(false);
   };
 
-  // Yeni blog yaratmaq üçün mutation
   const createBlogMutation = useMutation({
     mutationKey: [QUERY_KEYS_BLOGS.createBlogs],
-    mutationFn: (data: any) => createApiData(`/blogs`, data),
+    mutationFn: (data: any) => createApiData('admin/blogs', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS_BLOGS.getBlogs] });
       setOpenDialog(false);
       resetForm();
-      toast.success("Blog created successfully");
+      toast.success('Blog created successfully');
     },
-    onError: () => toast.error("Failed to create Blog"),
+    onError: () => toast.error('Failed to create Blog'),
   });
 
-  // Blogu yeniləmək üçün mutation
   const updateBlogMutation = useMutation({
-    mutationKey: ["updateBlog"],
-    mutationFn: (data: any) =>
-      editApuDataById(`/blogs/${data._id}`, data, data),
+    mutationKey: ['updateBlog'],
+    mutationFn: (data: any) => editApuDataById('admin/blogs', data._id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS_BLOGS.getBlogs] });
       setOpenDialog(false);
       resetForm();
-      toast.success("Blog updated successfully");
+      toast.success('Blog updated successfully');
     },
-    onError: () => toast.error("Failed to update Blog"),
+    onError: () => toast.error('Failed to update Blog'),
   });
 
-  // Blogu silmək üçün mutation
   const deleteBlogMutation = useMutation({
-    mutationKey: ["deleteBlog"],
-    mutationFn: (id: string) => deleteApi(`/blogs`, id),
+    mutationKey: ['deleteBlog'],
+    mutationFn: (id: string) => deleteApi('admin/blogs', id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS_BLOGS.getBlogs] });
-      toast.success("Blog deleted successfully");
+      toast.success('Blog deleted successfully');
     },
-    onError: () => toast.error("Failed to delete Blog"),
+    onError: () => toast.error('Failed to delete Blog'),
   });
 
-  // Edit düyməsi basanda formu doldurmaq üçün
   const handleEdit = (blog: any) => {
     setForm({
       title: blog.title,
       content: blog.content,
       author: blog.author,
       category: blog.category,
-      postDate: blog.postDate?.slice(0, 10) ?? "",
+      postDate: blog.postDate?.slice(0, 10) ?? '',
       imageUrl: blog.imageUrl,
     });
     setEditId(blog._id);
@@ -100,9 +95,8 @@ const AdminBlogs = () => {
     setOpenDialog(true);
   };
 
-  // Delete düyməsi basanda
   const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this blog?")) {
+    if (confirm('Are you sure you want to delete this blog?')) {
       deleteBlogMutation.mutate(id);
     }
   };
@@ -111,7 +105,7 @@ const AdminBlogs = () => {
     e.preventDefault();
     const isEmpty = Object.values(form).some((val) => !val.trim());
     if (isEmpty) {
-      toast.error("Fill all fields");
+      toast.error('Fill all fields');
       return;
     }
 
@@ -190,8 +184,8 @@ const AdminBlogs = () => {
                   className="px-6 py-4 text-gray-700 dark:text-gray-300"
                   title={blog.category}
                 >
-                  {blog.category?.split(" ").slice(0, 3).join(" ") +
-                    (blog.category?.split(" ").length > 3 ? "..." : "")}
+                  {blog.category?.split(' ').slice(0, 3).join(' ') +
+                    (blog.category?.split(' ').length > 3 ? '...' : '')}
                 </td>
 
                 <td
@@ -204,15 +198,15 @@ const AdminBlogs = () => {
                 <td className="px-6 py-4 text-gray-700 dark:text-gray-300">
                   {blog.postDate
                     ? new Date(blog.postDate).toLocaleDateString()
-                    : ""}
+                    : ''}
                 </td>
 
                 <td
                   className="px-6 py-4 text-gray-700 dark:text-gray-300 max-w-xs"
                   title={blog.content}
                 >
-                  {blog.content?.split(" ").slice(0, 3).join(" ") +
-                    (blog.content?.split(" ").length > 3 ? "..." : "")}
+                  {blog.content?.split(' ').slice(0, 3).join(' ') +
+                    (blog.content?.split(' ').length > 3 ? '...' : '')}
                 </td>
 
                 <td className="px-6 py-4 whitespace-nowrap">
@@ -242,20 +236,20 @@ const AdminBlogs = () => {
           setOpenDialog(val);
           if (!val) resetForm();
         }}
-        header={isEditing ? "Edit Blog" : "Add New Blog"}
+        header={isEditing ? 'Edit Blog' : 'Add New Blog'}
       >
         <form onSubmit={handleSubmit}>
           {[
-            ["title", "Blog Title", "text"],
-            ["content", "Content", "textarea"],
-            ["author", "Author", "text"],
-            ["category", "Category", "text"],
-            ["postDate", "Post Date", "date"],
-            ["imageUrl", "Image URL", "text"],
+            ['title', 'Blog Title', 'text'],
+            ['content', 'Content', 'textarea'],
+            ['author', 'Author', 'text'],
+            ['category', 'Category', 'text'],
+            ['postDate', 'Post Date', 'date'],
+            ['imageUrl', 'Image URL', 'text'],
           ].map(([name, label, type]) => (
             <div className="mb-4" key={name}>
               <label className="block mb-1 text-sm font-medium">{label}</label>
-              {type === "textarea" ? (
+              {type === 'textarea' ? (
                 <textarea
                   name={name}
                   value={(form as any)[name]}
@@ -283,11 +277,11 @@ const AdminBlogs = () => {
             >
               {isEditing
                 ? updateBlogMutation.isPending
-                  ? "Updating..."
-                  : "Update Blog"
+                  ? 'Updating...'
+                  : 'Update Blog'
                 : createBlogMutation.isPending
-                ? "Creating..."
-                : "Add Blog"}
+                  ? 'Creating...'
+                  : 'Add Blog'}
             </button>
           </div>
         </form>

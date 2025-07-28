@@ -22,7 +22,7 @@ const BlogPage = () => {
 
   const fetchCategories = async () => {
     try {
-      const allBlogs = await getApi<BlogCardProps[]>('/blogs');
+      const allBlogs = await getApi<BlogCardProps[]>('api/blogs');
       const uniqueCategories = Array.from(
         new Set(allBlogs.map((b) => b.category)),
       );
@@ -33,7 +33,7 @@ const BlogPage = () => {
   };
   const fetchBlogs = async () => {
     try {
-      const data = await getApi<BlogCardProps[]>('/blogs', {
+      const data = await getApi<BlogCardProps[]>('api/blogs', {
         category: selectedCategory || undefined,
       });
       setBlogs(data);

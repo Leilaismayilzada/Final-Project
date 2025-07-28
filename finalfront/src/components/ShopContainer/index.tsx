@@ -5,8 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getApi } from '@/http/api';
 import { QUERY_KEYS_PRODUCTS } from '@/http/queryKeys';
 import ShopProductsCard from '../ShopProducts/ShopProductsCard';
-import ShopProductsCardList from '../ShopProducts';
-import { GetProductsResponse } from '@/types';
+import type { GetProductsResponse } from '@/types';
 import Pagination from '../Pagination';
 import LoadingApiData from '../Loading/Isloading';
 import { List, Grid3X3 } from 'lucide-react';
@@ -66,7 +65,7 @@ const ShopContainer = ({
         inStock: filterInStock,
         maxPrice: filterMaxPrice,
       }),
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+
     // @ts-expect-error – TypeScript overload problem workaround
     keepPreviousData: true,
   });

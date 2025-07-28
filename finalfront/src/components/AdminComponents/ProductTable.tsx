@@ -1,74 +1,74 @@
-"use client";
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FaEdit, FaPlus, FaTrash } from "react-icons/fa";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+'use client';
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { FaEdit, FaPlus, FaTrash } from 'react-icons/fa';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
-import CustomDialog from "../Dialog";
-import LaoadingApiData from "../Loading/Isloading";
-import ProductVariants from "./ProductsVariant";
+import CustomDialog from '../Dialog';
+import LaoadingApiData from '../Loading/Isloading';
+import ProductVariants from './ProductsVariant';
 
-import { getApi, createApiData, deleteApi, editApuDataById } from "@/http/api";
-import { QUERY_KEYS_PRODUCTS } from "@/http/queryKeys";
+import { getApi, createApiData, deleteApi, editApuDataById } from '@/http/api';
+import { QUERY_KEYS_PRODUCTS } from '@/http/queryKeys';
 
 const ProductTable = () => {
   const queryClient = useQueryClient();
   const [openAddProduct, setOpenAddProduct] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [editId, setEditId] = useState("");
+  const [editId, setEditId] = useState('');
 
   const [form, setForm] = useState({
-    title: "",
-    descriptionModel: "",
-    imageUrl: "",
-    hoverImgUrl: "",
-    price: "",
-    discount: "",
-    categoryId: "",
-    colorId: "",
-    sizeId: "",
+    title: '',
+    descriptionModel: '',
+    imageUrl: '',
+    hoverImgUrl: '',
+    price: '',
+    discount: '',
+    categoryId: '',
+    colorId: '',
+    sizeId: '',
   });
 
   const [variants, setVariants] = useState([
     {
-      colorId: "",
-      sizeId: "",
-      stock: "",
-      imageUrl: "",
-      hoverImgUrl: "",
+      colorId: '',
+      sizeId: '',
+      stock: '',
+      imageUrl: '',
+      hoverImgUrl: '',
     },
   ]);
 
   const resetForm = () => {
     setForm({
-      title: "",
-      descriptionModel: "",
-      imageUrl: "",
-      hoverImgUrl: "",
-      price: "",
-      discount: "",
-      categoryId: "",
-      colorId: "",
-      sizeId: "",
+      title: '',
+      descriptionModel: '',
+      imageUrl: '',
+      hoverImgUrl: '',
+      price: '',
+      discount: '',
+      categoryId: '',
+      colorId: '',
+      sizeId: '',
     });
     setVariants([
       {
-        colorId: "",
-        sizeId: "",
-        stock: "",
-        imageUrl: "",
-        hoverImgUrl: "",
+        colorId: '',
+        sizeId: '',
+        stock: '',
+        imageUrl: '',
+        hoverImgUrl: '',
       },
     ]);
     setIsEditing(false);
-    setEditId("");
+    setEditId('');
   };
 
   // CREATE
   const { mutate, isPending } = useMutation({
     mutationFn: (data: any) =>
-      createApiData("api/mainproducts/create", {
+      createApiData('admin/mainproducts/create', {
         name: data.title,
         descriptionModel: data.descriptionModel,
         imageUrl: data.imageUrl,
@@ -90,17 +90,17 @@ const ProductTable = () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS_PRODUCTS.getProducts],
       });
-      toast.success("Product created successfully");
+      toast.success('Product created successfully');
       setOpenAddProduct(false);
     },
-    onError: () => toast.error("Failed to create product"),
+    onError: () => toast.error('Failed to create product'),
     onSettled: resetForm,
   });
 
   // EDIT
   const editMutation = useMutation({
     mutationFn: (data: any) =>
-      editApuDataById("api/mainproducts/products", editId, {
+      editApuDataById('admin/mainproducts/products', editId, {
         name: data.title,
         descriptionModel: data.descriptionModel,
         imageUrl: data.imageUrl,
@@ -122,26 +122,26 @@ const ProductTable = () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS_PRODUCTS.getProducts],
       });
-      toast.success("Product updated successfully");
+      toast.success('Product updated successfully');
       setOpenAddProduct(false);
     },
-    onError: () => toast.error("Failed to update product"),
+    onError: () => toast.error('Failed to update product'),
     onSettled: resetForm,
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => deleteApi("api/mainproducts", id),
+    mutationFn: (id: string) => deleteApi('admin/mainproducts', id),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS_PRODUCTS.getProducts],
       });
-      toast.success("Product deleted successfully");
+      toast.success('Product deleted successfully');
     },
-    onError: () => toast.error("Failed to delete product"),
+    onError: () => toast.error('Failed to delete product'),
   });
 
   const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this product?")) {
+    if (confirm('Are you sure you want to delete this product?')) {
       deleteMutation.mutate(id);
     }
   };
@@ -152,7 +152,7 @@ const ProductTable = () => {
 
   const handleCreateProduct = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!form.title.trim()) return toast.error("Product title is required");
+    if (!form.title.trim()) return toast.error('Product title is required');
 
     if (isEditing) {
       editMutation.mutate(form);
@@ -169,18 +169,18 @@ const ProductTable = () => {
       hoverImgUrl: product.hoverImgUrl,
       price: product.price,
       discount: product.discountPrice,
-      categoryId: product.category?._id ?? "",
-      colorId: "",
-      sizeId: "",
+      categoryId: product.category?._id ?? '',
+      colorId: '',
+      sizeId: '',
     });
     setVariants(
       product.variants.map((v: any) => ({
-        colorId: v.color?._id ?? "",
-        sizeId: v.size?._id ?? "",
-        stock: v.stock ?? "",
-        imageUrl: v.imageUrl ?? "",
-        hoverImgUrl: v.hoverImgUrl ?? "",
-      }))
+        colorId: v.color?._id ?? '',
+        sizeId: v.size?._id ?? '',
+        stock: v.stock ?? '',
+        imageUrl: v.imageUrl ?? '',
+        hoverImgUrl: v.hoverImgUrl ?? '',
+      })),
     );
     setEditId(product._id);
     setIsEditing(true);
@@ -189,22 +189,22 @@ const ProductTable = () => {
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: [QUERY_KEYS_PRODUCTS.getProducts],
-    queryFn: () => getApi("api/mainproducts"),
+    queryFn: () => getApi('api/mainproducts'),
   });
 
   const { data: productCategoryData } = useQuery({
     queryKey: [QUERY_KEYS_PRODUCTS.getProductsCategories],
-    queryFn: () => getApi("api/mainproducts/category"),
+    queryFn: () => getApi('api/mainproducts/category'),
   });
 
   const { data: productColorData } = useQuery({
     queryKey: [QUERY_KEYS_PRODUCTS.getProductsColors],
-    queryFn: () => getApi("api/mainproducts/colors"),
+    queryFn: () => getApi('api/mainproducts/colors'),
   });
 
   const { data: productSizeData } = useQuery({
     queryKey: [QUERY_KEYS_PRODUCTS.getProductsSizes],
-    queryFn: () => getApi("api/mainproducts/sizes"),
+    queryFn: () => getApi('api/mainproducts/sizes'),
   });
 
   if (isLoading) return <LaoadingApiData />;
@@ -234,15 +234,15 @@ const ProductTable = () => {
           <thead className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200">
             <tr>
               {[
-                "Image",
-                "Hover Image",
-                "Title",
-                "Description",
-                "Price",
-                "Discount",
-                "Stock",
-                "Variants",
-                "Actions",
+                'Image',
+                'Hover Image',
+                'Title',
+                'Description',
+                'Price',
+                'Discount',
+                'Stock',
+                'Variants',
+                'Actions',
               ].map((heading) => (
                 <th
                   key={heading}
@@ -288,7 +288,7 @@ const ProductTable = () => {
                 <td className="px-4 py-3 text-center">
                   {product.variants.reduce(
                     (acc: number, v: any) => acc + Number(v.stock),
-                    0
+                    0,
                   )}
                 </td>
                 <td className="px-4 py-3 text-xs text-gray-600 space-y-1">
@@ -324,7 +324,7 @@ const ProductTable = () => {
       <CustomDialog
         open={openAddProduct}
         setOpen={setOpenAddProduct}
-        header={isEditing ? "Edit Product" : "Add New Product"}
+        header={isEditing ? 'Edit Product' : 'Add New Product'}
         showTrigger={false}
       >
         <form
@@ -333,12 +333,12 @@ const ProductTable = () => {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[
-              { name: "title", label: "Title" },
-              { name: "descriptionModel", label: "Description" },
-              { name: "imageUrl", label: "Main Image URL" },
-              { name: "hoverImgUrl", label: "Hover Image URL" },
-              { name: "price", label: "Price", type: "number" },
-              { name: "discount", label: "Discount Price", type: "number" },
+              { name: 'title', label: 'Title' },
+              { name: 'descriptionModel', label: 'Description' },
+              { name: 'imageUrl', label: 'Main Image URL' },
+              { name: 'hoverImgUrl', label: 'Hover Image URL' },
+              { name: 'price', label: 'Price', type: 'number' },
+              { name: 'discount', label: 'Discount Price', type: 'number' },
             ].map(({ name, label, type }) => (
               <div key={name} className="flex flex-col">
                 <label
@@ -348,7 +348,7 @@ const ProductTable = () => {
                   {label}
                 </label>
                 <input
-                  type={type || "text"}
+                  type={type || 'text'}
                   name={name}
                   id={name}
                   placeholder={label}
@@ -398,11 +398,11 @@ const ProductTable = () => {
             >
               {isEditing
                 ? editMutation.isPending
-                  ? "Updating..."
-                  : "Update Product"
+                  ? 'Updating...'
+                  : 'Update Product'
                 : isPending
-                ? "Creating..."
-                : "Add Product"}
+                  ? 'Creating...'
+                  : 'Add Product'}
             </button>
           </div>
         </form>

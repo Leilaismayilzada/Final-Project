@@ -8,7 +8,7 @@ interface PageProps {
 }
 
 const BlogDetailPage = async ({ params }: PageProps) => {
-  const blog = await getApi(`/blogs/${params.id}`);
+  const blog = await getApi(`/api/blogs/${params.id}`);
   if (!blog?._id) notFound();
 
   return <BlogDetailClient blog={blog} />;

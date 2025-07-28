@@ -1,11 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Drawer } from 'vaul';
 import { Button } from '@/components/ui/button';
 import { X, Trash, Plus, Minus } from 'lucide-react';
 import Image from 'next/image';
 import { useCartStore } from '@/store/useCartStore';
+import Link from 'next/link';
 
 interface CartDrawerProps {
   open: boolean;
@@ -13,7 +14,11 @@ interface CartDrawerProps {
 }
 
 const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
-  const { items, subtotal, updateQuantity, removeItem } = useCartStore();
+  const { items, updateQuantity, removeItem } = useCartStore();
+
+  const subtotal = useMemo(() => {
+    return items.reduce((total, item) => total + item.price * item.quantity, 0);
+  }, [items]);
 
   return (
     <Drawer.Root open={open} onClose={onClose} direction="right">
@@ -48,7 +53,12 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
                       <p className="text-sm text-gray-500">
                         {item.quantity} × ${item.price.toFixed(2)}
                       </p>
-
+                      {(item.color || item.size) && (
+                        <p className="text-xs text-gray-400 mt-1">
+                          {item.color && <span>Color: {item.color} </span>}
+                          {item.size && <span>Size: {item.size}</span>}
+                        </p>
+                      )}
                       <div className="flex items-center gap-2 mt-2">
                         <Button
                           variant="outline"
@@ -59,14 +69,21 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
                         >
                           <Minus size={14} />
                         </Button>
+
                         <span className="px-2 text-sm">{item.quantity}</span>
+
                         <Button
                           variant="outline"
                           size="icon"
                           onClick={() => updateQuantity(idx, item.quantity + 1)}
+                          disabled={
+                            item.stock !== undefined &&
+                            item.quantity >= item.stock
+                          }
                         >
                           <Plus size={14} />
                         </Button>
+
                         <button
                           onClick={() => removeItem(idx)}
                           className="ml-auto text-red-500 hover:text-red-700"
@@ -74,6 +91,13 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
                           <Trash size={18} />
                         </button>
                       </div>
+
+                      {item.stock !== undefined &&
+                        item.quantity >= item.stock && (
+                          <p className="text-xs text-red-500 mt-1">
+                            Maksimum stok sayına çatıldı
+                          </p>
+                        )}
                     </div>
                   </div>
                 ))}
@@ -89,10 +113,14 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
               </span>
             </div>
             <Button className="w-full bg-black text-white hover:bg-gray-900">
-              Checkout
+              <Link href="/checkout" passHref>
+                <Button onClick={onClose}> Checkout</Button>
+              </Link>
             </Button>
             <Button variant="outline" className="w-full mt-2">
-              View Cart
+              <Link href="/cart" passHref>
+                <Button onClick={onClose}>View Cart</Button>
+              </Link>
             </Button>
           </div>
         </Drawer.Content>
