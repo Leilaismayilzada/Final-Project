@@ -14,7 +14,7 @@ const {
 //router.get("/", getProductController);
 //router.get("/getByColorId/:colorId", getProductsByVariantColor);
 router.post("/create", auth, role(["admin"]), createProductController);
-router.put("/products/:id", auth, role(["admin"]), updateProductController);
+router.put("/products/:id", updateProductController);
 router.delete("/:id", auth, role(["admin"]), deleteProductController);
 //router.get("/:id", getProductByIdController);
 //router.get("/max-price", getMaxPriceController);

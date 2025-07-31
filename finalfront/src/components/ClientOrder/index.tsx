@@ -3,9 +3,12 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import Image from 'next/image';
-import { OrderTracker } from './OrderTracker';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { OrderTracker } from './OrderTracker';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useRouter } from 'next/navigation';
+import { getCookie } from 'cookies-next';
 
 interface Order {
   _id: string;
@@ -30,18 +33,35 @@ interface Order {
 
 const MyOrdersPage = () => {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [openTrackerId, setOpenTrackerId] = useState<string | null>(null);
+  const router = useRouter();
+
   const userId = 'guest';
 
-  const fetchUserOrders = async () => {
-    try {
-      const res = await axios.get(
-        `http://localhost:3000/orders/user/${userId}`,
-      );
-      setOrders(res.data.data);
-    } catch (error) {
-      console.error('Sifarişləri gətirə bilmədik:', error);
+  useEffect(() => {
+    const token = getCookie('token');
+    if (!token) {
+      router.push('/login'); // Token yoxdursa, login səhifəsinə yönləndir
     }
-  };
+
+    const fetchUserOrders = async () => {
+      try {
+        const res = await axios.get(
+          `http://localhost:3000/orders/user/${userId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+        setOrders(res.data.data);
+      } catch (error) {
+        console.error('Failed to fetch orders:', error);
+      }
+    };
+
+    fetchUserOrders();
+  }, [router]);
 
   const downloadReceipt = async (orderId: string) => {
     const receiptEl = document.getElementById(`receipt-${orderId}`);
@@ -49,11 +69,7 @@ const MyOrdersPage = () => {
 
     receiptEl.style.display = 'block';
 
-    const canvas = await html2canvas(receiptEl, {
-      scale: 2,
-      useCORS: true,
-    });
-
+    const canvas = await html2canvas(receiptEl, { scale: 2, useCORS: true });
     const imgData = canvas.toDataURL('image/png');
     const pdf = new jsPDF();
     const imgProps = pdf.getImageProperties(imgData);
@@ -61,87 +77,85 @@ const MyOrdersPage = () => {
     const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
 
     pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-    pdf.save(`sifaris-${orderId}.pdf`);
+    pdf.save(`order-${orderId}.pdf`);
 
     receiptEl.style.display = 'none';
   };
 
-  useEffect(() => {
-    fetchUserOrders();
-  }, []);
-
   return (
-    <div className="max-w-5xl mx-auto py-10 px-4">
-      <h1 className="text-3xl font-bold mb-8 text-center text-violet-700">
-        Sifarişlərim
+    <div className="max-w-4xl mx-auto py-12 px-4">
+      <h1 className="text-3xl font-bold text-center text-[#7c5c42] mb-10">
+        My Orders
       </h1>
 
       {orders.length === 0 ? (
-        <p className="text-center text-gray-500">Sifariş siyahınız boşdur.</p>
+        <p className="text-center text-gray-500">You have no orders yet.</p>
       ) : (
-        <div className="space-y-10">
-          {orders.map((order) => (
-            <div
-              key={order._id}
-              className="bg-white shadow-xl rounded-2xl overflow-hidden border border-gray-200 transition hover:shadow-2xl"
-            >
-              <div className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white px-6 py-4 flex justify-between items-center">
-                <div>
-                  <h2 className="font-semibold text-lg">
-                    Sifariş #{order._id.slice(-6)}
-                  </h2>
-                  <p className="text-sm opacity-90">
-                    {new Date(order.createdAt).toLocaleDateString()} –{' '}
-                    {new Date(order.createdAt).toLocaleTimeString()}
-                  </p>
-                </div>
-                <div className="text-right space-y-1">
-                  <span
-                    className={`inline-block text-xs px-2 py-1 rounded-full ${
-                      order.status === 'pending'
-                        ? 'bg-yellow-100 text-yellow-800'
-                        : order.status === 'completed'
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-red-100 text-red-800'
-                    }`}
-                  >
-                    {order.status.toUpperCase()}
-                  </span>
-                  <p className="font-bold text-xl">${order.totalPrice}</p>
-                </div>
+        orders.map((order) => (
+          <div
+            key={order._id}
+            className="mb-8 border border-gray-200 rounded-xl shadow-sm overflow-hidden"
+          >
+            <div className="bg-[#7c5c42] text-white px-6 py-4 flex justify-between items-center">
+              <div>
+                <h2 className="font-semibold text-lg">
+                  Order #{order._id.slice(-6)}
+                </h2>
+                <p className="text-sm opacity-90">
+                  {new Date(order.createdAt).toLocaleDateString()} –{' '}
+                  {new Date(order.createdAt).toLocaleTimeString()}
+                </p>
               </div>
+              <div className="text-right">
+                <span
+                  className={`inline-block text-xs px-2 py-1 rounded-full ${
+                    order.status === 'pending'
+                      ? 'bg-yellow-100 text-yellow-800'
+                      : order.status === 'confirmed'
+                        ? 'bg-amber-100 text-amber-800'
+                        : order.status === 'shipped'
+                          ? 'bg-orange-100 text-orange-800'
+                          : order.status === 'delivered'
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-gray-200 text-gray-600'
+                  }`}
+                >
+                  {order.status.toUpperCase()}
+                </span>
+                <p className="font-bold text-xl mt-1">${order.totalPrice}</p>
+              </div>
+            </div>
 
-              <div className="p-6 bg-gray-50">
-                {order.items.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between py-4 border-b last:border-b-0 hover:bg-white transition rounded-md px-2"
-                  >
-                    <div className="flex items-center gap-4">
-                      <Image
-                        src={item.imageUrl || '/no-image.png'}
-                        alt={item.name}
-                        width={60}
-                        height={60}
-                        className="rounded-md border border-gray-300 object-cover"
-                      />
-                      <div>
-                        <p className="font-medium">{item.name}</p>
-                        <p className="text-sm text-gray-600">
-                          Say: {item.quantity} × ${item.price}
-                        </p>
-                        <p className="text-xs text-gray-500">
-                          {item.color && <>Rəng: {item.color} </>}
-                          {item.size && <> | Ölçü: {item.size}</>}
-                        </p>
-                      </div>
-                    </div>
+            <div className="bg-white px-6 py-4">
+              {order.items.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="flex gap-4 py-3 border-b last:border-b-0"
+                >
+                  <Image
+                    src={item.imageUrl || '/no-image.png'}
+                    alt={item.name}
+                    width={60}
+                    height={60}
+                    className="rounded-md border object-cover"
+                  />
+                  <div className="text-sm">
+                    <p className="font-medium">{item.name}</p>
+                    <p className="text-gray-600">
+                      Qty: {item.quantity} × ${item.price}
+                    </p>
+                    <p className="text-xs text-gray-400">
+                      {item.color && `Color: ${item.color}`}{' '}
+                      {item.size && `| Size: ${item.size}`}
+                    </p>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
+            </div>
 
-              <div className="px-6 py-4 border-t flex flex-col sm:flex-row sm:justify-between gap-4 bg-white">
-                <div className="text-sm text-gray-600">
+            <div className="bg-[#fdfaf5] px-6 py-4 flex flex-col gap-4">
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center text-sm text-[#5c4532]">
+                <div>
                   <p className="font-semibold">
                     {order.shippingAddress.fullName}
                   </p>
@@ -151,63 +165,43 @@ const MyOrdersPage = () => {
                     {order.shippingAddress.city}
                   </p>
                 </div>
-                <div className="flex flex-col sm:items-end gap-2">
-                  <OrderTracker currentStatus={order.status} />
-                  <div className="flex gap-2">
-                    <button className="bg-violet-600 text-white text-xs px-4 py-1 rounded hover:bg-violet-700 transition">
-                      Sifarişi izləyin
-                    </button>
-                    <button
-                      className="bg-gray-100 text-xs px-4 py-1 rounded hover:bg-gray-200 transition"
-                      onClick={() => downloadReceipt(order._id)}
-                    >
-                      Qəbzi yüklə
-                    </button>
-                  </div>
+
+                <div className="flex gap-2 mt-4 sm:mt-0 sm:self-end">
+                  <button
+                    className="bg-[#a47551] text-white px-4 py-2 text-xs rounded hover:bg-[#8b5e3c] transition"
+                    onClick={() =>
+                      setOpenTrackerId(
+                        openTrackerId === order._id ? null : order._id,
+                      )
+                    }
+                  >
+                    {openTrackerId === order._id ? 'Hide ▲' : 'Track ▼'}
+                  </button>
+                  <button
+                    className="bg-white border border-[#bfa38a] text-[#5c4532] px-3 py-1 text-xs rounded hover:bg-[#f3ede7] transition"
+                    onClick={() => downloadReceipt(order._id)}
+                  >
+                    Download Receipt
+                  </button>
                 </div>
               </div>
 
-              {/* Qəbz PDF üçün gizli hissə */}
-              <div
-                id={`receipt-${order._id}`}
-                style={{ display: 'none' }}
-                className="p-6 text-sm text-black bg-white"
-              >
-                <h2 className="text-lg font-semibold mb-2">Sifariş qəbzi</h2>
-                <p>
-                  <b>Sifariş ID:</b> {order._id}
-                </p>
-                <p>
-                  <b>Tarix:</b> {new Date(order.createdAt).toLocaleString()}
-                </p>
-                <p>
-                  <b>Status:</b> {order.status}
-                </p>
-                <hr className="my-2" />
-                {order.items.map((item, idx) => (
-                  <p key={idx}>
-                    {item.name} – {item.quantity} × ${item.price} (
-                    {item.color || '-'} / {item.size || '-'})
-                  </p>
-                ))}
-                <hr className="my-2" />
-                <p>
-                  <b>Toplam:</b> ${order.totalPrice}
-                </p>
-                <p>
-                  <b>Ad:</b> {order.shippingAddress.fullName}
-                </p>
-                <p>
-                  <b>Ünvan:</b> {order.shippingAddress.address},{' '}
-                  {order.shippingAddress.city}
-                </p>
-                <p>
-                  <b>Telefon:</b> {order.shippingAddress.phone}
-                </p>
-              </div>
+              <AnimatePresence>
+                {openTrackerId === order._id && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.3 }}
+                    className="bg-white border border-[#d6c1ad] rounded-md p-4"
+                  >
+                    <OrderTracker currentStatus={order.status} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
-          ))}
-        </div>
+          </div>
+        ))
       )}
     </div>
   );

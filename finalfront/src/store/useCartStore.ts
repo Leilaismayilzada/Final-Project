@@ -9,6 +9,8 @@ export interface CartItem {
   color?: string;
   size?: string;
   stock?: number;
+  productId: string;
+  variantId: string;
 }
 
 interface CartState {

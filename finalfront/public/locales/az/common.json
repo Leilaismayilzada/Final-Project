@@ -1,0 +1,42 @@
+{
+  "home": "Ana səhifə",
+  "shop": "Mağaza",
+  "blog": "Bloq",
+  "about": "Haqqımızda",
+  "contact": "Əlaqə",
+  "login": "Daxil ol",
+  "logout": "Çıxış",
+  "newsletter": {
+    "title": "YENİLİKLƏRƏ ABUNƏ OL",
+    "description": "Eksklüziv təkliflər, tədbirlər və digər yeniliklərdən ilk siz xəbərdar olun.",
+    "placeholder": "Email ünvanı...",
+    "button": "ABUNƏ OL"
+  },
+  "footer": {
+    "about": {
+      "title": "HAQQIMIZDA",
+      "shops": "Mağazalarımız",
+      "contact": "Əlaqə",
+      "artists": "Rəssamlar",
+      "giving": "Yerli Dəstək",
+      "press": "Mətbuat"
+    },
+    "categories": {
+      "title": "KATEQORİYALAR",
+      "new": "Yenilər",
+      "earrings": "Sırğalar",
+      "rings": "Üzüklər",
+      "necklace": "Boyunbağılar",
+      "bracelets": "Bileziklər"
+    },
+    "info": {
+      "title": "MƏLUMAT",
+      "faq": "Tez-tez verilən suallar",
+      "size": "Ölçü bələdçisi",
+      "shipping": "Çatdırılma",
+      "status": "Sifariş vəziyyəti",
+      "exchange": "Dəyişmə qaydası"
+    },
+    "copyright": "Müəllif hüquqları © 2024. Bütün hüquqlar qorunur"
+  }
+}

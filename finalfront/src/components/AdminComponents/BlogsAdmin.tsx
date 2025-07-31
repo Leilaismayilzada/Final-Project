@@ -104,10 +104,7 @@ const AdminBlogs = () => {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const isEmpty = Object.values(form).some((val) => !val.trim());
-    if (isEmpty) {
-      toast.error('Fill all fields');
-      return;
-    }
+    if (isEmpty) return toast.error('Fill all fields');
 
     if (isEditing && editId) {
       updateBlogMutation.mutate({ ...form, _id: editId });
@@ -116,109 +113,80 @@ const AdminBlogs = () => {
     }
   };
 
-  if (isLoading) {
+  if (isLoading)
     return (
-      <div className="flex w-full items-center justify-center">
+      <div className="flex justify-center">
         <LoadingApiData />
       </div>
     );
-  }
 
   return (
-    <div className="w-[1000px] px-10 py-10">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold dark:text-white">
-          Blogs Management
-        </h1>
+    <div className="w-full max-w-5xl mx-auto py-10 px-6 bg-[#fdfaf6] text-[#5c4033]">
+      <div className="flex justify-between items-center mb-8">
+        <h1 className="text-2xl font-bold">Blogs Management</h1>
         <button
           onClick={() => {
             resetForm();
             setOpenDialog(true);
           }}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-2 px-4 py-2 rounded-lg shadow"
+          className="bg-[#8b5e3c] hover:bg-[#a47148] text-white flex items-center gap-2 px-4 py-2 rounded-lg shadow"
         >
-          <Plus size={18} />
-          Add Blog
+          <Plus size={18} /> Add Blog
         </button>
       </div>
 
-      <div className="overflow-x-auto shadow rounded-lg border border-gray-200 dark:border-gray-700">
-        <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-          <thead className="bg-gray-100 dark:bg-gray-800">
+      <div className="overflow-x-auto border border-[#e4d5c7] rounded-lg shadow-md">
+        <table className="min-w-full text-sm">
+          <thead className="bg-[#e9e2d0]">
             <tr>
-              <th className="px-6 py-3">Image</th>
-              <th className="px-6 py-3">Title</th>
-              <th className="px-6 py-3">Category</th>
-              <th className="px-6 py-3">Author</th>
-              <th className="px-6 py-3">Post Date</th>
-              <th className="px-6 py-3">Content</th>
-              <th className="px-6 py-3">Actions</th>
+              {[
+                'Image',
+                'Title',
+                'Category',
+                'Author',
+                'Post Date',
+                'Content',
+                'Actions',
+              ].map((h) => (
+                <th key={h} className="px-4 py-3 text-left font-semibold">
+                  {h}
+                </th>
+              ))}
             </tr>
           </thead>
-          <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
+          <tbody className="bg-white divide-y divide-[#e4d5c7]">
             {blogData?.map((blog: any) => (
-              <tr
-                key={blog._id}
-                className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-all"
-              >
-                <td className="px-6 py-4">
+              <tr key={blog._id}>
+                <td className="px-4 py-3">
                   {blog.imageUrl ? (
                     <img
                       src={blog.imageUrl}
                       alt={blog.title}
-                      className="w-16 h-16 object-cover rounded-lg border"
+                      className="w-14 h-14 object-cover rounded border"
                     />
                   ) : (
-                    <span className="text-gray-400 italic">No image</span>
+                    '—'
                   )}
                 </td>
-
-                <td
-                  className="px-6 py-4 font-medium text-gray-900 dark:text-white"
-                  title={blog.title}
-                >
-                  {blog.title}
+                <td className="px-4 py-3 font-medium">{blog.title}</td>
+                <td className="px-4 py-3">{blog.category}</td>
+                <td className="px-4 py-3">{blog.author}</td>
+                <td className="px-4 py-3">
+                  {new Date(blog.postDate).toLocaleDateString()}
                 </td>
-
-                <td
-                  className="px-6 py-4 text-gray-700 dark:text-gray-300"
-                  title={blog.category}
-                >
-                  {blog.category?.split(' ').slice(0, 3).join(' ') +
-                    (blog.category?.split(' ').length > 3 ? '...' : '')}
+                <td className="px-4 py-3 truncate max-w-[200px]">
+                  {blog.content}
                 </td>
-
-                <td
-                  className="px-6 py-4 text-gray-700 dark:text-gray-300"
-                  title={blog.author}
-                >
-                  {blog.author}
-                </td>
-
-                <td className="px-6 py-4 text-gray-700 dark:text-gray-300">
-                  {blog.postDate
-                    ? new Date(blog.postDate).toLocaleDateString()
-                    : ''}
-                </td>
-
-                <td
-                  className="px-6 py-4 text-gray-700 dark:text-gray-300 max-w-xs"
-                  title={blog.content}
-                >
-                  {blog.content?.split(' ').slice(0, 3).join(' ') +
-                    (blog.content?.split(' ').length > 3 ? '...' : '')}
-                </td>
-
-                <td className="px-6 py-4 whitespace-nowrap">
+                <td className="px-4 py-3">
                   <button
                     onClick={() => handleEdit(blog)}
-                    className="text-indigo-600 hover:text-indigo-800 font-medium"
+                    className="text-[#8b5e3c] hover:underline"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(blog._id)}
-                    className="ml-4 text-red-600 hover:text-red-800 font-medium"
+                    className="ml-4 text-red-600 hover:underline"
                   >
                     Delete
                   </button>
@@ -229,7 +197,6 @@ const AdminBlogs = () => {
         </table>
       </div>
 
-      {/* Dialog for Add/Edit */}
       <CustomDialog
         open={openDialog}
         setOpen={(val) => {
@@ -238,42 +205,42 @@ const AdminBlogs = () => {
         }}
         header={isEditing ? 'Edit Blog' : 'Add New Blog'}
       >
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="space-y-4">
           {[
-            ['title', 'Blog Title', 'text'],
-            ['content', 'Content', 'textarea'],
-            ['author', 'Author', 'text'],
-            ['category', 'Category', 'text'],
+            ['title', 'Blog Title'],
+            ['content', 'Content'],
+            ['author', 'Author'],
+            ['category', 'Category'],
             ['postDate', 'Post Date', 'date'],
-            ['imageUrl', 'Image URL', 'text'],
-          ].map(([name, label, type]) => (
-            <div className="mb-4" key={name}>
-              <label className="block mb-1 text-sm font-medium">{label}</label>
-              {type === 'textarea' ? (
+            ['imageUrl', 'Image URL'],
+          ].map(([name, label, type = 'text']) => (
+            <div key={name}>
+              <label className="block text-sm mb-1 font-medium">{label}</label>
+              {name === 'content' ? (
                 <textarea
                   name={name}
                   value={(form as any)[name]}
                   onChange={handleChange}
-                  className="border rounded-md p-2 w-full"
+                  className="border border-[#d6c3b8] rounded-md p-2 w-full"
                 />
               ) : (
                 <input
-                  type={type as string}
+                  type={type}
                   name={name}
                   value={(form as any)[name]}
                   onChange={handleChange}
-                  className="border rounded-md p-2 w-full"
+                  className="border border-[#d6c3b8] rounded-md p-2 w-full"
                 />
               )}
             </div>
           ))}
-          <div className="mt-6 flex justify-end">
+          <div className="flex justify-end">
             <button
+              type="submit"
               disabled={
                 createBlogMutation.isPending || updateBlogMutation.isPending
               }
-              className="bg-indigo-600 text-white px-5 py-2 rounded-lg disabled:opacity-50"
-              type="submit"
+              className="bg-[#8b5e3c] hover:bg-[#a47148] text-white px-6 py-2 rounded-lg"
             >
               {isEditing
                 ? updateBlogMutation.isPending

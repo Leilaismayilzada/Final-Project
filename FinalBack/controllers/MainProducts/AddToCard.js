@@ -9,7 +9,6 @@ const addToCart = async (req, res) => {
       return res.status(400).json({ message: "Missing required fields" });
     }
 
-    // Yoxla əgər artıq varsa, quantity artır
     const existingItem = await Cart.findOne({
       user: userId,
       product: productId,

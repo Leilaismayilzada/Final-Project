@@ -5,10 +5,15 @@ import React, { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ShoppingBag, Heart, Search } from 'lucide-react';
-import ProductDetailModal from '../ProductModel';
-import { Button } from '@/components/ui/button';
-import { useCartStore } from '@/store/useCartStore';
+import { useRouter } from 'next/navigation';
+import { getCookie } from 'cookies-next';
+import toast from 'react-hot-toast';
+
 import CartDrawer from '@/components/CartDrawer';
+import ProductDetailModal from '../ProductModel';
+import { useCartStore } from '@/store/useCartStore';
+import { useAuthStore } from '@/store/useAuthStore';
+import { addToWishlistApi } from '@/http/api';
 
 export interface ProductVariant {
   _id: string;
@@ -42,8 +47,11 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
   const [activeIdx, setActiveIdx] = useState(-1);
   const [openQuickView, setOpenQuickView] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isInWishlist, setIsInWishlist] = useState(false);
 
   const { addItem } = useCartStore();
+  const { isLoggedIn } = useAuthStore();
+  const router = useRouter();
 
   const variant = activeIdx > -1 ? variants[activeIdx] : null;
 
@@ -67,29 +75,88 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
   const handleAddToCart = async () => {
     if (!variant) return;
 
-    await fetch('http://localhost:3000/cart/add', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId: '665f1c9f37d3f93c166b6ef8',
+    if (!isLoggedIn) {
+      router.push('/login');
+      return;
+    }
+
+    const userCookie = getCookie('user');
+    const userId = userCookie ? JSON.parse(userCookie as string)?.id : null;
+
+    if (!userId) {
+      toast.error('İstifadəçi tapılmadı');
+      return;
+    }
+
+    try {
+      await fetch('http://localhost:3000/cart/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId,
+          productId: id,
+          variantId: variant._id,
+          quantity: 1,
+        }),
+      });
+
+      addItem({
+        name,
+        imageUrl: variant.imageUrl,
+        price: Number(discountPrice ?? price),
+        quantity: 1,
+        color: variant.color?.name,
+        size: variant.size?.name,
+        stock: variant.stock ?? 0,
         productId: id,
         variantId: variant._id,
-        quantity: 1,
-      }),
-    });
+      });
 
-    const priceNum = Number(discountPrice ?? price);
-    addItem({
-      name,
-      imageUrl: variant.imageUrl,
-      price: priceNum,
-      quantity: 1,
-      color: variant.color?.name,
-      size: variant.size?.name,
-      stock: variant.stock ?? 0,
-    });
+      setDrawerOpen(true);
+    } catch (err) {
+      toast.error('Səbətə əlavə olunmadı');
+    }
+  };
 
-    setDrawerOpen(true);
+  const handleAddToWishlist = async () => {
+    if (!isLoggedIn) {
+      router.push('/login');
+      return;
+    }
+
+    const userCookie = getCookie('user');
+    const token = getCookie('token');
+    const userId = userCookie ? JSON.parse(userCookie as string)?.id : null;
+
+    if (!userId || !token) {
+      toast.error('Token və ya istifadəçi yoxdur');
+      return;
+    }
+
+    try {
+      const res = await fetch('http://localhost:3000/wishlist', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          userId,
+          productId: id,
+          variantId: variant?._id,
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message);
+      }
+
+      setIsInWishlist(true);
+      toast.success('Wishlist-ə əlavə olundu');
+    } catch (err: any) {
+      toast.error(err?.message || 'Wishlist xətası');
+    }
   };
 
   return (
@@ -104,6 +171,7 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
         }}
       />
       <CartDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+
       <div className="flex flex-col group">
         <Link href={`/product/${id}`}>
           <div className="relative h-[300px] w-full overflow-hidden cursor-pointer">
@@ -111,23 +179,21 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
               src={mainSrc}
               alt={name}
               fill
-              className="object-cover transition-all duration-500 ease-in-out group-hover:opacity-0 group-hover:scale-105"
+              className="object-cover transition-all duration-500 group-hover:opacity-0 group-hover:scale-105"
             />
             {hoverSrc && (
               <Image
                 src={hoverSrc}
                 alt={`${name} hover`}
                 fill
-                className="object-cover absolute top-0 left-0 opacity-0 scale-95 transition-all duration-500 ease-in-out group-hover:opacity-100 group-hover:scale-100"
+                className="object-cover absolute top-0 left-0 opacity-0 scale-95 transition-all duration-500 group-hover:opacity-100 group-hover:scale-100"
               />
             )}
-
             {discountPercent > 0 && (
               <span className="absolute top-2 left-2 z-10 bg-[#e87e3c] text-white text-xs font-semibold px-2 py-1 rounded-sm">
                 -{discountPercent}%
               </span>
             )}
-
             <div className="absolute inset-0 z-10 flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100 transition">
               <button
                 title="Add to Cart"
@@ -142,9 +208,14 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
               </button>
               <button
                 title="Add to Wishlist"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleAddToWishlist();
+                }}
                 className="p-2 rounded-full bg-white hover:bg-gray-100 transition transform opacity-0 translate-y-3 scale-90 group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100"
               >
-                <Heart size={18} />
+                <Heart size={18} fill={isInWishlist ? '#e87e3c' : 'none'} />
               </button>
               <button
                 title="Quick View"
@@ -167,7 +238,6 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
               {name}
             </h3>
           </Link>
-
           <div className="mt-1 text-sm">
             {numDiscountPrice < numPrice ? (
               <>
@@ -184,6 +254,7 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
               </span>
             )}
           </div>
+
           {variants.length > 0 && (
             <div className="mt-3 flex gap-3">
               {variants.map((v, idx) => {

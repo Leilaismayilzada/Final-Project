@@ -1,10 +1,4 @@
-import {
-  CheckCircle,
-  CircleDot,
-  Truck,
-  PackageCheck,
-  Clock,
-} from 'lucide-react';
+import { CheckCircle, Truck, PackageCheck, Clock } from 'lucide-react';
 
 interface Step {
   label: string;
@@ -40,7 +34,7 @@ export const OrderTracker = ({ currentStatus }: { currentStatus: string }) => {
             <div
               className={`w-8 h-8 flex items-center justify-center rounded-full border-2 transition-all duration-300 ${
                 isActive
-                  ? 'bg-violet-600 border-violet-600 text-white'
+                  ? 'bg-[#7c5c42] border-[#7c5c42] text-white'
                   : 'border-gray-300 text-gray-400'
               }`}
             >
@@ -48,7 +42,7 @@ export const OrderTracker = ({ currentStatus }: { currentStatus: string }) => {
             </div>
             <p
               className={`text-sm transition-colors ${
-                isActive ? 'text-black font-medium' : 'text-gray-400'
+                isActive ? 'text-[#5c4532] font-medium' : 'text-gray-400'
               }`}
             >
               {step.label}

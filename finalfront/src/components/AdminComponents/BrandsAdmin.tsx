@@ -25,6 +25,7 @@ export default function AdminBrands() {
     queryKey: [QUERY_KEYS_BRANDS.getBrands],
     queryFn: () => getApi('/api/brands').then((r) => r.data as Brand[]),
   });
+
   const createBrand = useMutation({
     mutationFn: (b: Partial<Brand>) => createApiData('/admin/brands', b),
     onSuccess: () => {
@@ -63,45 +64,38 @@ export default function AdminBrands() {
       : createBrand.mutate(form);
   }
 
-  /* ───────── UI ───────── */
   if (isLoading) return <LoadingApiData />;
   if (isError)
     return (
-      <div className="p-6 text-center text-red-600 dark:text-red-400">
-        Failed to load brands.
-      </div>
+      <div className="p-6 text-center text-red-600">Failed to load brands.</div>
     );
 
   return (
-    <div className="w-full flex justify-center px-6 py-10 ml-50">
-      <div className="w-full max-w-4xl flex flex-col items-center">
-        {/* header */}
+    <div className="w-full flex justify-center px-6 py-10 ml-40">
+      <div className="w-full max-w-4xl flex flex-col items-center text-[#5c4033]">
         <div className="w-full flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-200">
-            Brands
-          </h1>
+          <h1 className="text-3xl font-bold text-[#5c4033]">Brands</h1>
           <button
             onClick={() => setOpen(true)}
-            className="flex items-center gap-2 ml-20 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white px-4 py-2 rounded-md"
+            className="flex items-center gap-2 bg-[#8b5e3c] hover:bg-[#a47148] text-white px-4 py-2 rounded-md shadow"
           >
             <Plus size={18} /> Add Brand
           </button>
         </div>
 
-        {/* table */}
-        <div className="w-full overflow-x-auto border rounded-lg shadow-sm dark:border-gray-700">
-          <table className="min-w-full text-sm text-left text-gray-700 dark:text-gray-300">
-            <thead className="bg-gray-100 dark:bg-gray-800 border-b dark:border-gray-700">
+        <div className="w-full overflow-x-auto border border-[#e4d5c7] rounded-lg shadow-sm">
+          <table className="min-w-full text-sm text-left text-[#5c4033]">
+            <thead className="bg-[#e9e2d0] border-b border-[#e4d5c7]">
               <tr>
-                <th className="px-6 py-3">Logo</th>
-                <th className="px-6 py-3">Actions</th>
+                <th className="px-6 py-3 font-semibold">Logo</th>
+                <th className="px-6 py-3 font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody>
               {brands?.map((b) => (
                 <tr
                   key={b._id}
-                  className="border-b dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
+                  className="border-b border-[#eee1d3] hover:bg-[#faf4ec]"
                 >
                   <td className="px-6 py-3">
                     <div className="w-[150px] h-[60px] flex items-center justify-center mx-auto">
@@ -120,7 +114,7 @@ export default function AdminBrands() {
                         setEditingId(b._id);
                         setOpen(true);
                       }}
-                      className="text-indigo-500 hover:text-indigo-300"
+                      className="text-[#8b5e3c] hover:text-[#a47148]"
                     >
                       <Pencil size={16} />
                     </button>
@@ -128,7 +122,7 @@ export default function AdminBrands() {
                       onClick={() =>
                         confirm('Delete brand?') && deleteBrand.mutate(b._id)
                       }
-                      className="text-red-500 hover:text-red-300"
+                      className="text-red-600 hover:text-red-400"
                     >
                       <Trash2 size={16} />
                     </button>
@@ -139,22 +133,22 @@ export default function AdminBrands() {
           </table>
         </div>
 
-        {/* dialog */}
         <CustomDialog
           open={open}
           setOpen={setOpen}
           header={editingId ? 'Edit Brand' : 'Add Brand'}
         >
-          <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-4 mt-4 text-[#5c4033]"
+          >
             <div>
-              <label className="block mb-1 font-medium text-gray-800 dark:text-gray-200">
-                Image URL
-              </label>
+              <label className="block mb-1 font-medium">Image URL</label>
               <input
                 name="imageUrl"
                 value={form.imageUrl}
                 onChange={(e) => setForm({ imageUrl: e.target.value })}
-                className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 rounded px-3 py-2"
+                className="w-full border border-[#d6c3b8] bg-white rounded px-3 py-2"
                 placeholder="https://example.com/logo.png"
               />
             </div>
@@ -162,7 +156,7 @@ export default function AdminBrands() {
               <button
                 type="submit"
                 disabled={createBrand.isPending || updateBrand.isPending}
-                className="bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white px-5 py-2 rounded-md disabled:opacity-50"
+                className="bg-[#8b5e3c] hover:bg-[#a47148] text-white px-5 py-2 rounded-md disabled:opacity-50"
               >
                 {editingId
                   ? updateBrand.isPending

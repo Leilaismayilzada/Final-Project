@@ -1,0 +1,42 @@
+{
+  "home": "Home",
+  "shop": "Shop",
+  "blog": "Blog",
+  "about": "About",
+  "contact": "Contact",
+  "login": "Login",
+  "logout": "Logout",
+  "newsletter": {
+    "title": "NEWSLETTER SIGN-UP",
+    "description": "Get insider information about exclusive offers, events and more.",
+    "placeholder": "Email address...",
+    "button": "SIGN UP"
+  },
+  "footer": {
+    "about": {
+      "title": "ABOUT US",
+      "shops": "Our Shops",
+      "contact": "Contact",
+      "artists": "Artists",
+      "giving": "Local Giving",
+      "press": "Press"
+    },
+    "categories": {
+      "title": "CATEGORIES",
+      "new": "New In",
+      "earrings": "Earrings",
+      "rings": "Rings",
+      "necklace": "Necklace",
+      "bracelets": "Bracelets"
+    },
+    "info": {
+      "title": "INFORMATION",
+      "faq": "Faq",
+      "size": "Size guide",
+      "shipping": "Shipping",
+      "status": "Order status",
+      "exchange": "Exchanges"
+    },
+    "copyright": "Copyright © 2024. All Rights Reserved"
+  }
+}

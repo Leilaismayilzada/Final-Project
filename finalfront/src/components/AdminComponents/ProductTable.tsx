@@ -65,7 +65,6 @@ const ProductTable = () => {
     setEditId('');
   };
 
-  // CREATE
   const { mutate, isPending } = useMutation({
     mutationFn: (data: any) =>
       createApiData('admin/mainproducts/create', {
@@ -97,7 +96,6 @@ const ProductTable = () => {
     onSettled: resetForm,
   });
 
-  // EDIT
   const editMutation = useMutation({
     mutationFn: (data: any) =>
       editApuDataById('admin/mainproducts/products', editId, {
@@ -153,12 +151,7 @@ const ProductTable = () => {
   const handleCreateProduct = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!form.title.trim()) return toast.error('Product title is required');
-
-    if (isEditing) {
-      editMutation.mutate(form);
-    } else {
-      mutate(form);
-    }
+    isEditing ? editMutation.mutate(form) : mutate(form);
   };
 
   const handleEdit = (product: any) => {
@@ -212,26 +205,24 @@ const ProductTable = () => {
     return <p className="text-center text-red-500">Error: {error.message}</p>;
 
   return (
-    <div className="relative p-4">
+    <div className="relative p-4 bg-[#fdfaf6] min-h-screen">
       <ToastContainer />
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-bold text-gray-800 dark:text-white">
-          Products
-        </h2>
+        <h2 className="text-xl font-bold text-[#5c4033]">Products</h2>
         <button
           onClick={() => {
             resetForm();
             setOpenAddProduct(true);
           }}
-          className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition"
+          className="flex items-center gap-2 bg-[#8b5e3c] text-white px-4 py-2 rounded-md hover:bg-[#a47148] transition"
         >
           <FaPlus /> Add Product
         </button>
       </div>
 
-      <div className="overflow-x-auto border rounded-xl shadow-sm bg-white dark:bg-gray-900 dark:border-gray-700">
-        <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
-          <thead className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200">
+      <div className="overflow-x-auto border border-[#e4d5c7] rounded-xl shadow-sm bg-white">
+        <table className="min-w-full divide-y divide-[#e4d5c7] text-sm">
+          <thead className="bg-[#e9e2d0] text-[#5c4033]">
             <tr>
               {[
                 'Image',
@@ -253,11 +244,11 @@ const ProductTable = () => {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+          <tbody className="divide-y divide-[#eee1d5] text-[#5c4033]">
             {data?.data?.map((product: any) => (
               <tr
                 key={product._id}
-                className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-all"
+                className="hover:bg-[#f5ede3] transition-all"
               >
                 <td className="px-4 py-3">
                   <img
@@ -273,10 +264,8 @@ const ProductTable = () => {
                     alt="hover"
                   />
                 </td>
-                <td className="px-4 py-3 font-medium text-gray-800 dark:text-white">
-                  {product.name}
-                </td>
-                <td className="px-4 py-3 text-gray-500 text-sm">
+                <td className="px-4 py-3 font-medium">{product.name}</td>
+                <td className="px-4 py-3 text-sm">
                   {product.descriptionModel?.slice(0, 60)}...
                 </td>
                 <td className="px-4 py-3 text-green-600 font-semibold">
@@ -291,7 +280,7 @@ const ProductTable = () => {
                     0,
                   )}
                 </td>
-                <td className="px-4 py-3 text-xs text-gray-600 space-y-1">
+                <td className="px-4 py-3 text-xs space-y-1">
                   {product.variants.map((v: any, idx: number) => (
                     <div key={idx} className="flex items-center gap-2">
                       <span
@@ -306,13 +295,13 @@ const ProductTable = () => {
                 </td>
                 <td className="px-4 py-3 flex items-center gap-2">
                   <button title="Edit" onClick={() => handleEdit(product)}>
-                    <FaEdit className="text-blue-500 hover:text-blue-700" />
+                    <FaEdit className="text-[#5c4033] hover:text-[#a47148]" />
                   </button>
                   <button
                     title="Delete"
                     onClick={() => handleDelete(product._id)}
                   >
-                    <FaTrash className="text-red-500 hover:text-red-700" />
+                    <FaTrash className="text-red-600 hover:text-red-800" />
                   </button>
                 </td>
               </tr>
@@ -343,7 +332,7 @@ const ProductTable = () => {
               <div key={name} className="flex flex-col">
                 <label
                   htmlFor={name}
-                  className="text-sm font-medium mb-1 text-white"
+                  className="text-sm font-medium mb-1 text-[#5c4033]"
                 >
                   {label}
                 </label>
@@ -354,7 +343,7 @@ const ProductTable = () => {
                   placeholder={label}
                   value={(form as any)[name]}
                   onChange={handleChange}
-                  className="border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-2"
+                  className="border border-[#d6c3b8] p-2 rounded-md focus:outline-none"
                 />
               </div>
             ))}
@@ -363,7 +352,7 @@ const ProductTable = () => {
           <div className="flex flex-col">
             <label
               htmlFor="categoryId"
-              className="text-sm font-medium mb-1 text-white"
+              className="text-sm font-medium mb-1 text-[#5c4033]"
             >
               Category
             </label>
@@ -372,7 +361,7 @@ const ProductTable = () => {
               id="categoryId"
               value={form.categoryId}
               onChange={handleChange}
-              className="border border-gray-300 px-3 py-2 rounded-md"
+              className="border border-[#d6c3b8] px-3 py-2 rounded-md"
             >
               <option value="">Select Category</option>
               {productCategoryData?.data?.map((cat: any) => (
@@ -394,7 +383,7 @@ const ProductTable = () => {
             <button
               disabled={isPending || editMutation.isPending}
               type="submit"
-              className="bg-indigo-600 text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50 hover:bg-indigo-700"
+              className="bg-[#8b5e3c] text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50 hover:bg-[#a47148]"
             >
               {isEditing
                 ? editMutation.isPending

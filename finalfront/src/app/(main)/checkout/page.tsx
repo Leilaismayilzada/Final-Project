@@ -1,94 +1,187 @@
 'use client';
 
 import { useCartStore } from '@/store/useCartStore';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import axios from 'axios';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 const CheckoutPage = () => {
-  const { items, getSubtotal, clearCart } = useCartStore();
+  const { items, getSubtotal } = useCartStore();
   const subtotal = getSubtotal();
-  const router = useRouter();
+
+  const [checkoutInfo, setCheckoutInfo] = useState<{
+    total: string;
+    discount?: string;
+    coupon?: string;
+    shipping?: string;
+  } | null>(null);
 
   const [form, setForm] = useState({
-    fullName: '',
+    email: '',
+    firstName: '',
+    lastName: '',
     address: '',
     city: '',
-    phone: '',
+    postalCode: '',
+    country: 'Azerbaijan',
   });
+
+  useEffect(() => {
+    const data = localStorage.getItem('checkoutInfo');
+    if (data) setCheckoutInfo(JSON.parse(data));
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async () => {
-    if (!form.fullName || !form.address || !form.city || !form.phone) {
-      alert('Bütün xanalari doldurun');
-      return;
-    }
-
+  const handlePayment = async () => {
     try {
-      await axios.post('http://localhost:3000/admin/order', {
-        userId: 'guest',
-        shippingAddress: form,
-        totalPrice: subtotal,
-        items: items.map((item) => ({
-          name: item.name,
-          price: item.price,
-          quantity: item.quantity,
-          color: item.color,
-          size: item.size,
-          imageUrl: item.imageUrl,
-        })),
+      const res = await fetch('http://localhost:3000/payment/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items,
+          customer: {
+            email: form.email,
+            name: form.firstName + ' ' + form.lastName,
+            address: form.address,
+            city: form.city,
+            postalCode: form.postalCode,
+            country: form.country,
+          },
+          discount: checkoutInfo?.discount,
+          coupon: checkoutInfo?.coupon,
+          shippingMethod: checkoutInfo?.shipping,
+          total: checkoutInfo?.total,
+        }),
       });
 
-      clearCart();
-      router.push('/thank-you');
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        alert('Unable to retrieve payment link!');
+      }
     } catch (err) {
-      alert('Sifariş göndərilmədi');
+      console.error('Payment error:', err);
+      alert('Something went wrong during payment.');
     }
   };
 
   return (
-    <div className="max-w-xl mx-auto py-10 px-4">
-      <h2 className="text-2xl font-semibold mb-6">Checkout</h2>
-
-      <div className="space-y-4">
+    <div className="max-w-7xl mx-auto py-10 px-4 grid grid-cols-1 lg:grid-cols-2 gap-10">
+      {/* Left Side: Shipping Form */}
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold">Contact Information</h1>
         <input
-          name="fullName"
-          placeholder="Ad Soyad"
-          value={form.fullName}
+          name="email"
+          placeholder="Email"
+          value={form.email}
           onChange={handleChange}
-          className="border p-2 w-full"
+          className="w-full border p-3 rounded-md"
         />
+        <div className="grid grid-cols-2 gap-4">
+          <input
+            name="firstName"
+            placeholder="First Name"
+            value={form.firstName}
+            onChange={handleChange}
+            className="border p-3 rounded-md"
+          />
+          <input
+            name="lastName"
+            placeholder="Last Name"
+            value={form.lastName}
+            onChange={handleChange}
+            className="border p-3 rounded-md"
+          />
+        </div>
         <input
           name="address"
-          placeholder="Ünvan"
+          placeholder="Street Address"
           value={form.address}
           onChange={handleChange}
-          className="border p-2 w-full"
+          className="w-full border p-3 rounded-md"
         />
-        <input
-          name="city"
-          placeholder="Şəhər"
-          value={form.city}
-          onChange={handleChange}
-          className="border p-2 w-full"
-        />
-        <input
-          name="phone"
-          placeholder="Telefon"
-          value={form.phone}
-          onChange={handleChange}
-          className="border p-2 w-full"
-        />
-        <div className="flex justify-between mt-4">
-          <span className="font-medium">Cəmi:</span>
-          <span>${subtotal.toFixed(2)}</span>
+        <div className="grid grid-cols-2 gap-4">
+          <input
+            name="city"
+            placeholder="City"
+            value={form.city}
+            onChange={handleChange}
+            className="border p-3 rounded-md"
+          />
+          <input
+            name="postalCode"
+            placeholder="Postal Code"
+            value={form.postalCode}
+            onChange={handleChange}
+            className="border p-3 rounded-md"
+          />
         </div>
-        <Button className="w-full bg-black text-white" onClick={handleSubmit}>
-          Sifarişi tamamla
+        <input
+          name="country"
+          placeholder="Country"
+          value={form.country}
+          onChange={handleChange}
+          className="w-full border p-3 rounded-md"
+        />
+      </div>
+
+      {/* Right Side: Cart Summary */}
+      <div className="border rounded-lg p-6 bg-gray-50">
+        <h2 className="text-xl font-semibold mb-4">Your Cart</h2>
+        <ul className="divide-y">
+          {items.map((item, idx) => (
+            <li key={idx} className="py-4 flex gap-4 items-start">
+              <div className="w-16 h-16 border overflow-hidden">
+                <img
+                  src={item.imageUrl || '/placeholder.png'}
+                  alt={item.name}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="flex-1 text-sm">
+                <div className="font-medium">{item.name}</div>
+                <div className="text-xs text-gray-500">
+                  {item.color} / {item.size} – {item.quantity} pcs
+                </div>
+              </div>
+              <div className="text-sm font-semibold">
+                ${(item.price * item.quantity).toFixed(2)}
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="border-t pt-4 mt-4 space-y-2 text-sm">
+          <div className="flex justify-between">
+            <span>Subtotal</span>
+            <span>${subtotal.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Shipping</span>
+            <span>
+              {checkoutInfo?.shipping === 'express' ? '$9.99' : '$4.99'}
+            </span>
+          </div>
+          {checkoutInfo?.coupon && (
+            <div className="flex justify-between text-green-700">
+              <span>Coupon ({checkoutInfo.coupon})</span>
+              <span>- ${checkoutInfo.discount}</span>
+            </div>
+          )}
+          <div className="flex justify-between font-bold text-base border-t pt-2">
+            <span>Total</span>
+            <span>${checkoutInfo?.total || subtotal.toFixed(2)}</span>
+          </div>
+        </div>
+
+        <Button
+          className="w-full mt-6 bg-black text-white py-3 text-base"
+          onClick={handlePayment}
+        >
+          Proceed to Payment
         </Button>
       </div>
     </div>

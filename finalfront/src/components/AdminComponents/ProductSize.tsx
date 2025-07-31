@@ -111,26 +111,24 @@ const AdminProductSize = () => {
   }
 
   return (
-    <div className="w-full px-30 py-10 ml-20">
+    <div className="w-full px-6 py-10 bg-[#fdfaf6] rounded-md ml-30">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold dark:text-white">
-          Product Sizes
-        </h1>
+        <h1 className="text-2xl font-semibold text-[#5c4033]">Product Sizes</h1>
         <button
           onClick={() => {
             setOpenDialog(true);
             resetForm();
           }}
-          className="bg-indigo-600 hover:bg-indigo-700 ml-50 text-white flex items-center gap-2 px-4 py-2 rounded-lg shadow"
+          className="bg-[#8b5e3c] hover:bg-[#a47148] text-white flex items-center gap-2 px-4 py-2 rounded-lg shadow"
         >
           <Plus size={18} />
           Add Size
         </button>
       </div>
 
-      <div className="overflow-x-auto shadow rounded-lg border border-gray-200 dark:border-gray-700">
-        <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-          <thead className="bg-gray-100 dark:bg-gray-800">
+      <div className="overflow-x-auto shadow rounded-lg border border-[#e4d5c7]">
+        <table className="min-w-full divide-y divide-[#e4d5c7] text-[#5c4033]">
+          <thead className="bg-[#e9e2d0]">
             <tr>
               <th className="px-6 py-3 text-left text-sm font-semibold">
                 Name
@@ -140,20 +138,20 @@ const AdminProductSize = () => {
               </th>
             </tr>
           </thead>
-          <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
+          <tbody className="bg-white divide-y divide-[#e4d5c7]">
             {productSizeData?.data?.map((data: any) => (
               <tr key={data._id}>
                 <td className="px-6 py-4">{data?.name}</td>
                 <td className="px-6 py-4">
                   <button
                     onClick={() => handleEdit(data)}
-                    className="text-indigo-600 hover:text-indigo-800"
+                    className="text-[#8b5e3c] hover:underline"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(data._id)}
-                    className="ml-4 text-red-600 hover:text-red-800"
+                    className="ml-4 text-red-600 hover:underline"
                   >
                     Delete
                   </button>
@@ -164,7 +162,6 @@ const AdminProductSize = () => {
         </table>
       </div>
 
-      {/* Dialog */}
       <CustomDialog
         open={openDialog}
         setOpen={(val) => {
@@ -175,14 +172,16 @@ const AdminProductSize = () => {
       >
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
-            <label className="block mb-1 text-sm font-medium">Size Name</label>
+            <label className="block mb-1 text-sm font-medium text-[#5c4033]">
+              Size Name
+            </label>
             <input
               type="text"
               value={form.name}
               onChange={handleChange}
               name="name"
               placeholder="e.g. Large"
-              className="border rounded-md p-2 w-full"
+              className="border border-[#d6c3b8] bg-white text-[#5c4033] rounded-md p-2 w-full"
             />
           </div>
           <div className="mt-6 flex justify-end">
@@ -190,7 +189,7 @@ const AdminProductSize = () => {
               disabled={
                 createSizeMutation.isPending || updateSizeMutation.isPending
               }
-              className="bg-indigo-600 text-white px-5 py-2 rounded-lg disabled:opacity-50"
+              className="bg-[#8b5e3c] hover:bg-[#a47148] text-white px-5 py-2 rounded-lg disabled:opacity-50"
             >
               {isEditing
                 ? updateSizeMutation.isPending

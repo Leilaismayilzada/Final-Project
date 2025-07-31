@@ -21,7 +21,14 @@ export const getApi = async <T = any>(
 
 export const createApiData = async (url: string, payload: any) => {
   try {
-    const response = await Http.post(url, payload);
+    const isFormData = payload instanceof FormData;
+
+    const response = await Http.post(url, payload, {
+      headers: isFormData
+        ? { 'Content-Type': 'multipart/form-data' }
+        : { 'Content-Type': 'application/json' },
+    });
+
     return response.data;
   } catch (error) {
     console.error('Create API error:', error);
@@ -91,4 +98,57 @@ export const updateCartItem = async (itemId: string, quantity: number) => {
 export const removeCartItem = async (itemId: string) => {
   const res = await Http.delete(`/cart/remove/${itemId}`);
   return res.data;
+};
+
+export const validateCouponApi = async (code: string) => {
+  const res = await Http.post('/coupon/validate', { code });
+  return res.data;
+};
+export const getProfileApi = async () => {
+  const res = await Http.get('/api/auth/me');
+  return res.data.data; // ✅ backenddə return olunan .data içindən gəlir
+};
+
+export const updateProfileApi = async (formData: FormData) => {
+  const res = await Http.put('/api/auth/me', formData);
+  return res.data.data; // ✅ formData ilə PUT istəyi
+};
+
+export const getWishlistByUserId = async (userId: string) => {
+  const res = await fetch(`http://localhost:3000/wishlist/${userId}`);
+  if (!res.ok) throw new Error('Wishlist alınmadı');
+  return res.json();
+};
+
+export const addToWishlistApi = async (
+  userId: string,
+  productId: string,
+  variantId?: string,
+) => {
+  const res = await fetch('http://localhost:3000/wishlist', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId, productId, variantId }),
+  });
+
+  if (!res.ok) throw new Error('Wishlist-ə əlavə olunmadı');
+  return res.json();
+};
+
+export const removeFromWishlistApi = async ({
+  userId,
+  productId,
+  variantId,
+}: {
+  userId: string;
+  productId: string;
+  variantId?: string;
+}) => {
+  const res = await fetch('http://localhost:3000/wishlist', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId, productId, variantId }),
+  });
+  if (!res.ok) throw new Error('Wishlist-dən silinmədi');
+  return res.json();
 };

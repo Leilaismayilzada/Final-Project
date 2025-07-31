@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Minus, Plus, ChevronLeft, ChevronRight, Check, X } from 'lucide-react';
 import { getApi } from '@/http/api';
 import { useCartStore } from '@/store/useCartStore';
+import { getCookie } from 'cookies-next';
+import { useRouter } from 'next/navigation';
 
 interface ProductDetailModalProps {
   open: boolean;
@@ -28,6 +30,7 @@ const ProductDetailModal = ({
   const [imgIdx, setImgIdx] = useState(0);
   const [qty, setQty] = useState(1);
   const { addItem } = useCartStore();
+  const router = useRouter();
 
   useEffect(() => {
     if (!open || !productId) return;
@@ -65,6 +68,13 @@ const ProductDetailModal = ({
   const variant = variants[variantIdx];
 
   const handleAddToCart = () => {
+    const token = getCookie('token');
+
+    if (!token) {
+      router.push('/login');
+      return;
+    }
+
     if (!variant || variant.stock < qty) return;
 
     addItem({
@@ -286,7 +296,6 @@ const ProductDetailModal = ({
                 </>
               )}
 
-              {/* Mobile Add to Cart */}
               <div className="md:hidden fixed bottom-0 left-0 right-0 p-4 bg-white border-t z-50">
                 <Button
                   className="w-full bg-black text-white hover:bg-gray-800"

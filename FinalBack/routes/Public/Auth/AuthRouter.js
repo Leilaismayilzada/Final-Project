@@ -1,4 +1,6 @@
-// routes/Public/publicRoutes.js
+const express = require("express");
+const router = express.Router();
+
 const {
   getAuthController,
   getAuthByIdController,
@@ -7,11 +9,16 @@ const {
   RegisterController,
 } = require("../../../controllers/Auth/AuthController");
 
-const router = require("express").Router();
+const {
+  getMe,
+  updateProfile,
+} = require("../../../controllers/Auth/userController");
+
+const upload = require("../../../middlewares/upload"); // multer middleware
 
 router.get("/", getAuthController);
 router.get("/:id", getAuthByIdController);
-router.post("/register", RegisterController);
+router.post("/register", upload.single("profileImage"), RegisterController);
 router.post("/login", AuthLoginController);
 router.post("/logout", AuthLogoutController);
 

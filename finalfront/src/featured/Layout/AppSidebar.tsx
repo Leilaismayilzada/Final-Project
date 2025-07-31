@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  Home,
   Inbox,
   Calendar,
   Search,
@@ -58,13 +57,12 @@ export function AppSidebar() {
   return (
     <aside
       className={clsx(
-        'w-[270px] min-h-screen fixed left-0 top-0 z-50 text-white shadow-2xl p-5 overflow-y-auto transition-colors duration-300',
-        theme === 'dark'
-          ? 'bg-[#2f0c3a]'
-          : 'bg-gradient-to-b from-[#872b8c] to-[#cf71cf]',
+        'w-[270px] min-h-screen fixed left-0 top-0 z-50 text-[#4b3b2a] shadow-2xl p-5 overflow-y-auto transition-colors duration-300',
+        theme === 'dark' ? 'bg-[#3b2f26]' : 'bg-[#f5f0e6]',
       )}
     >
-      <div className="absolute inset-x-0 top-0 h-[180px] bg-[url('/admin-bg.jpg')] bg-cover bg-center rounded-b-3xl shadow-lg" />
+      <div className="absolute inset-x-0 top-0 h-[180px] bg-[#d2b48c] rounded-b-3xl shadow-lg" />
+
       <div className="relative z-10 p-6 flex flex-col items-center mt-20">
         <Image
           src="https://wpbingo-adena.myshopify.com/cdn/shop/files/pro-2_540x.jpg?v=1714967262"
@@ -73,20 +71,10 @@ export function AppSidebar() {
           height={80}
           className="rounded-full border-4 border-white shadow-xl"
         />
-        <h2 className="mt-4 text-lg font-bold">Admin Panel</h2>
-        <p className="text-sm text-gray-200">admin@example.com</p>
+        <h2 className="mt-4 text-lg font-bold text-[#4b3b2a]">Admin Panel</h2>
+        <p className="text-sm text-[#6b5846]">admin@example.com</p>
       </div>
 
-      <div className="flex justify-center mt-4">
-        <button
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className="flex items-center gap-2 text-sm bg-white/10 hover:bg-white/20 px-3 py-2 rounded-full transition"
-        >
-          {mounted &&
-            (theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />)}
-          {mounted && (theme === 'dark' ? 'Light Mode' : 'Dark Mode')}
-        </button>
-      </div>
       <nav className="mt-6 px-2 space-y-2 relative z-10">
         {menuItems.map((item) => (
           <div key={item.title}>
@@ -103,8 +91,8 @@ export function AppSidebar() {
                       pathname?.startsWith('/admin/sizes') ||
                       pathname?.startsWith('/admin/categories') ||
                       pathname === '/admin/products'
-                      ? 'bg-white/10'
-                      : 'hover:bg-white/10',
+                      ? 'bg-[#8b5e3c] text-white'
+                      : 'hover:bg-[#e0c8b0]',
                   )}
                 >
                   <span className="flex items-center gap-3">
@@ -133,8 +121,8 @@ export function AppSidebar() {
                           className={clsx(
                             'block px-4 py-2 rounded-md text-sm transition',
                             pathname === child.url
-                              ? 'bg-white/20 text-white'
-                              : 'hover:bg-white/10 text-gray-200',
+                              ? 'bg-[#8b5e3c] text-white'
+                              : 'hover:bg-[#e8dfd1] text-[#4b3b2a]',
                           )}
                         >
                           <div className="flex items-center gap-2">
@@ -153,8 +141,8 @@ export function AppSidebar() {
                 className={clsx(
                   'flex items-center gap-3 px-4 py-3 rounded-lg transition-all',
                   pathname === item.url
-                    ? 'bg-white/20 text-white'
-                    : 'hover:bg-white/10 text-gray-200',
+                    ? 'bg-[#8b5e3c] text-white'
+                    : 'hover:bg-[#e8dfd1] text-[#4b3b2a]',
                 )}
               >
                 <item.icon className="w-5 h-5" />

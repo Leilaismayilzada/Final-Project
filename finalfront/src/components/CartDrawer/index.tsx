@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { X, Trash, Plus, Minus } from 'lucide-react';
 import Image from 'next/image';
 import { useCartStore } from '@/store/useCartStore';
-import Link from 'next/link';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useRouter } from 'next/navigation';
 
 interface CartDrawerProps {
   open: boolean;
@@ -15,16 +16,35 @@ interface CartDrawerProps {
 
 const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
   const { items, updateQuantity, removeItem } = useCartStore();
+  const { isLoggedIn } = useAuthStore();
+  const router = useRouter();
 
   const subtotal = useMemo(() => {
     return items.reduce((total, item) => total + item.price * item.quantity, 0);
   }, [items]);
 
+  const handleCheckout = () => {
+    onClose();
+    if (!isLoggedIn) {
+      router.push('/login');
+    } else {
+      router.push('/checkout');
+    }
+  };
+
+  const handleViewCart = () => {
+    onClose();
+    if (!isLoggedIn) {
+      router.push('/login');
+    } else {
+      router.push('/cart');
+    }
+  };
+
   return (
     <Drawer.Root open={open} onClose={onClose} direction="right">
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 bg-black/40 z-40" />
-
         <Drawer.Content className="fixed right-0 top-0 h-full w-[400px] bg-white shadow-2xl z-50 flex flex-col animate-slide-in">
           <div className="p-6 border-b flex justify-between items-center">
             <h2 className="text-lg font-semibold">Cart</h2>
@@ -112,15 +132,18 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
                 ${subtotal.toFixed(2)}
               </span>
             </div>
-            <Button className="w-full bg-black text-white hover:bg-gray-900">
-              <Link href="/checkout" passHref>
-                <Button onClick={onClose}> Checkout</Button>
-              </Link>
+            <Button
+              className="w-full bg-black text-white hover:bg-gray-900"
+              onClick={handleCheckout}
+            >
+              Checkout
             </Button>
-            <Button variant="outline" className="w-full mt-2">
-              <Link href="/cart" passHref>
-                <Button onClick={onClose}>View Cart</Button>
-              </Link>
+            <Button
+              variant="outline"
+              className="w-full mt-2"
+              onClick={handleViewCart}
+            >
+              View Cart
             </Button>
           </div>
         </Drawer.Content>

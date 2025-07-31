@@ -4,10 +4,10 @@ const orderSchema = new mongoose.Schema(
   {
     userId: { type: String, required: true },
     shippingAddress: {
-      fullName: { type: String },
-      address: { type: String },
-      city: { type: String },
-      phone: { type: String },
+      fullName: String,
+      address: String,
+      city: String,
+      phone: String,
     },
     items: [
       {
@@ -16,11 +16,19 @@ const orderSchema = new mongoose.Schema(
         price: Number,
         color: String,
         size: String,
-        imageUrl: String, // <-- şəkil linki
+        imageUrl: String,
       },
     ],
     totalPrice: { type: Number, required: true },
     status: { type: String, default: "pending" },
+    payment: {
+      customer_email: String,
+      payment_status: String,
+      amount_total: Number,
+      currency: String,
+      card_last4: String,
+      card_brand: String,
+    },
   },
   { timestamps: true },
 );
