@@ -2,7 +2,7 @@ const Order = require("../../Schema/Order/OrderSchema");
 
 const createOrder = async (req, res) => {
   try {
-    const order = new Order(req.body); // req.body içində payment də olmalıdır
+    const order = new Order(req.body);
     await order.save();
     res.status(201).json({ success: true, data: order });
   } catch (error) {

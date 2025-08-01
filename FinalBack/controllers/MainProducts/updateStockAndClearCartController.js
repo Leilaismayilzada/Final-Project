@@ -1,4 +1,3 @@
-// controllers/order/stockAndCart.js
 const ProductVariant = require("../../Schema/MainProductsSchema/ProductVariant");
 const CartItem = require("../../Schema/Order/Cart");
 
@@ -6,7 +5,6 @@ const updateStockAndClearCart = async (req, res) => {
   try {
     const { items, userId } = req.body;
 
-    // 1. Stokları azaldırıq
     for (const item of items) {
       const variant = await ProductVariant.findById(item.variantId);
       if (!variant) continue;
@@ -21,7 +19,6 @@ const updateStockAndClearCart = async (req, res) => {
       await variant.save();
     }
 
-    // 2. İstifadəçinin səbətini təmizləyirik
     await CartItem.deleteMany({ userId });
 
     res.status(200).json({

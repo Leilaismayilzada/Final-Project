@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import React from "react";
+import React from 'react';
 import {
   Dialog,
   DialogContent,
@@ -8,16 +8,15 @@ import {
   DialogTitle,
   DialogDescription,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { FaPlus } from "react-icons/fa";
+} from '@/components/ui/dialog';
+import { FaPlus } from 'react-icons/fa';
 
-// TypeScript interfeys
 interface CustomDialogProps {
   open: boolean;
   setOpen: (open: boolean) => void;
   header: string;
   children: React.ReactNode;
-  showTrigger?: boolean; // optional trigger button
+  showTrigger?: boolean;
 }
 
 const CustomDialog: React.FC<CustomDialogProps> = ({

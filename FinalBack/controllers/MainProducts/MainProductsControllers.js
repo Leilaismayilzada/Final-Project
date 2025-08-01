@@ -171,7 +171,7 @@ const getMaxPriceController = async (req, res) => {
       {
         $group: {
           _id: null,
-          maxPrice: { $max: "$discountPrice" }, // or "$price"
+          maxPrice: { $max: "$discountPrice" },
         },
       },
     ]);

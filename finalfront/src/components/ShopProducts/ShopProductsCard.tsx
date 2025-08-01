@@ -125,10 +125,8 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
 
   return (
     <>
-      {/* Toast container */}
       <Toaster position="top-center" reverseOrder={false} />
 
-      {/* Modals */}
       <ProductDetailModal
         open={openQuickView}
         onClose={() => setOpenQuickView(false)}
@@ -139,8 +137,6 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
         }}
       />
       <CartDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
-
-      {/* Card UI */}
       <div className="flex flex-col group">
         <Link href={`/product/${id}`}>
           <div className="relative h-[300px] w-full overflow-hidden cursor-pointer">

@@ -5,176 +5,144 @@ import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { deleteCookie } from 'cookies-next';
 import toast from 'react-hot-toast';
-import { HandleLogoutApi } from '@/http/api';
+import { HandleLogoutApi, updateProfileApi } from '@/http/api';
 import { useCartStore } from '@/store/useCartStore';
 import { useAuthStore } from '@/store/useAuthStore';
 
 const ProfilePage = () => {
   const [user, setUser] = useState<any>(null);
-  const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    profileImage: '',
-  });
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-
   const router = useRouter();
   const { clearCart } = useCartStore();
   const { setLoggedIn } = useAuthStore();
 
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    profileImage: null as File | null,
+  });
+
   useEffect(() => {
     const storedUser = localStorage.getItem('registeredUser');
     if (storedUser) {
-      const parsed = JSON.parse(storedUser);
-      setUser(parsed);
-      setForm({ ...parsed, password: '' });
+      try {
+        const parsed = JSON.parse(storedUser);
+        console.log('✅ User from localStorage:', parsed);
+        setUser(parsed);
+        setForm({
+          name: parsed.name || '',
+          email: parsed.email || '',
+          password: '',
+          profileImage: null,
+        });
+      } catch (err) {
+        console.error('❌ JSON parse error:', err);
+      }
     } else {
-      router.push('/register');
+      toast.error('User not found. Please login again.');
+      router.push('/login');
     }
+  }, [router]);
 
-    const storedTheme = localStorage.getItem('theme') as 'light' | 'dark';
-    if (storedTheme) {
-      setTheme(storedTheme);
-      document.body.className =
-        storedTheme === 'dark' ? 'bg-[#1e1e1e] text-white' : '';
-    }
-  }, []);
-
-  const { mutate: logout, isPending } = useMutation({
-    mutationFn: () => HandleLogoutApi('/api/auth/logout', {}),
+  const { mutate: handleUpdate, isLoading } = useMutation({
+    mutationFn: (data: FormData) => {
+      if (!user?._id && !user?.id) {
+        toast.error('User ID missing');
+        return;
+      }
+      const userId = user?._id || user?.id;
+      return updateProfileApi(userId, data);
+    },
     onSuccess: () => {
+      toast.success('Profile updated. Please log in again.');
       localStorage.removeItem('registeredUser');
-      deleteCookie('token');
-      deleteCookie('user');
+      deleteCookie('login_jwt_token');
       clearCart();
       setLoggedIn(false);
-      setUser(null);
-      toast.success('Çıxış edildi');
-      router.push('/login');
+      setTimeout(() => router.push('/login'), 1200);
     },
-    onError: (error: any) => {
-      console.error('Logout failed:', error);
-      toast.error('Çıxış zamanı xəta baş verdi');
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || 'Something went wrong.');
     },
   });
 
-  const handleUpdate = () => {
-    const updated = {
-      name: form.name,
-      email: form.email,
-      profileImage: form.profileImage,
-    };
-    localStorage.setItem('registeredUser', JSON.stringify(updated));
-    setUser(updated);
-    setEditMode(false);
-    toast.success('Məlumatlar yeniləndi');
+  const handleSubmit = () => {
+    if (!form.name || !form.email) {
+      toast.error('Name and email are required');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('name', form.name);
+    formData.append('email', form.email);
+    if (form.password) formData.append('password', form.password);
+    if (form.profileImage) formData.append('profileImage', form.profileImage);
+
+    console.log('📤 Form submitting...');
+    handleUpdate(formData);
   };
 
-  const handleThemeToggle = () => {
-    const newTheme = theme === 'light' ? 'dark' : 'light';
-    setTheme(newTheme);
-    localStorage.setItem('theme', newTheme);
-    document.body.className =
-      newTheme === 'dark' ? 'bg-[#1e1e1e] text-white' : '';
+  const handleLogout = () => {
+    HandleLogoutApi();
+    localStorage.removeItem('registeredUser');
+    deleteCookie('login_jwt_token');
+    clearCart();
+    setLoggedIn(false);
+    router.push('/login');
   };
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onloadend = () => {
-      setForm((prev) => ({ ...prev, profileImage: reader.result as string }));
-    };
-  };
-
-  if (!user) return null;
 
   return (
-    <div className="max-w-md mx-auto mt-12 bg-[#fdf7f2] p-6 rounded-xl border border-[#e7d9cc]">
-      <div className="flex flex-col items-center mb-6">
-        <div className="w-24 h-24 rounded-full border-4 border-[#800020] overflow-hidden mb-3">
-          <img
-            src={form.profileImage || '/default-avatar.jpg'}
-            alt="Profile"
-            className="object-cover w-full h-full"
-          />
-        </div>
+    <div className="min-h-screen bg-[#f4f0eb] flex justify-center items-center px-4">
+      <div className="bg-white p-8 rounded-2xl shadow-md w-full max-w-md border border-[#dbcbbb]">
+        <h2 className="text-2xl font-bold text-center mb-6 text-[#4d362b]">
+          Profile Settings
+        </h2>
 
-        {editMode && (
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleImageUpload}
-            className="mb-4"
-          />
-        )}
+        <label className="block text-sm text-[#4d362b] mb-1 font-semibold">
+          Full Name
+        </label>
+        <input
+          type="text"
+          className="w-full border px-3 py-2 rounded-md mb-3 border-[#d4c1ae] focus:outline-none focus:ring-2 focus:ring-[#c0a483]"
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          placeholder="Enter your full name"
+        />
 
-        {editMode ? (
-          <>
-            <input
-              type="text"
-              value={form.name}
-              onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-              className="w-full mb-2 border px-3 py-2 rounded"
-            />
-            <input
-              type="email"
-              value={form.email}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, email: e.target.value }))
-              }
-              className="w-full mb-2 border px-3 py-2 rounded"
-            />
-            <input
-              type="password"
-              placeholder="Change Password"
-              value={form.password}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, password: e.target.value }))
-              }
-              className="w-full mb-4 border px-3 py-2 rounded"
-            />
-            <button
-              onClick={handleUpdate}
-              className="w-full bg-[#800020] text-white py-2 rounded-md hover:bg-[#5a0015] mb-2"
-            >
-              Save Changes
-            </button>
-            <button
-              onClick={() => setEditMode(false)}
-              className="w-full bg-gray-400 text-white py-2 rounded-md"
-            >
-              Cancel
-            </button>
-          </>
-        ) : (
-          <>
-            <h2 className="text-xl font-semibold mb-1">{user.name}</h2>
-            <p className="text-gray-600">{user.email}</p>
-            <button
-              onClick={() => setEditMode(true)}
-              className="w-full mt-4 bg-[#5a4633] text-white py-2 rounded-md hover:bg-[#3e2f22]"
-            >
-              Edit Profile
-            </button>
-          </>
-        )}
+        <label className="block text-sm text-[#4d362b] mb-1 font-semibold">
+          Email
+        </label>
+        <input
+          type="email"
+          className="w-full border px-3 py-2 rounded-md mb-3 border-[#d4c1ae] focus:outline-none focus:ring-2 focus:ring-[#c0a483]"
+          value={form.email}
+          onChange={(e) => setForm({ ...form, email: e.target.value })}
+          placeholder="Enter your email"
+        />
 
+        <label className="block text-sm text-[#4d362b] mb-1 font-semibold">
+          New Password
+        </label>
+        <input
+          type="password"
+          className="w-full border px-3 py-2 rounded-md mb-3 border-[#d4c1ae] focus:outline-none focus:ring-2 focus:ring-[#c0a483]"
+          value={form.password}
+          onChange={(e) => setForm({ ...form, password: e.target.value })}
+          placeholder="Enter new password"
+        />
         <button
-          onClick={handleThemeToggle}
-          className="w-full mt-3 bg-[#3e2f22] text-white py-2 rounded-md hover:bg-[#2a1e15]"
+          onClick={handleSubmit}
+          disabled={isLoading}
+          className="w-full bg-[#4d362b] text-white py-2 rounded-md hover:bg-[#3c2a22] mb-2 transition"
         >
-          Toggle {theme === 'light' ? 'Dark' : 'Light'} Mode
+          Update Profile
         </button>
 
         <button
-          onClick={() => logout()}
-          className="w-full mt-3 bg-[#5a0015] text-white py-2 rounded-md hover:bg-[#33000b]"
+          onClick={handleLogout}
+          className="w-full bg-[#aa3b3b] text-white py-2 rounded-md hover:bg-[#8f2c2c] transition"
         >
-          {isPending ? 'Logging out...' : 'Logout'}
+          Logout
         </button>
       </div>
     </div>

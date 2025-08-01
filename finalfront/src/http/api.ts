@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const Http = axios.create({
+export const Http = axios.create({
   baseURL: 'http://localhost:3000',
   timeout: 10000,
 });
@@ -105,12 +105,15 @@ export const validateCouponApi = async (code: string) => {
 };
 export const getProfileApi = async () => {
   const res = await Http.get('/api/auth/me');
-  return res.data.data;
+  return res.data;
 };
 
-export const updateProfileApi = async (formData: FormData) => {
-  const res = await Http.put('/api/auth/me', formData);
-  return res.data.data;
+export const updateProfileApi = async (id: string, payload: FormData) => {
+  console.log('🚀 Update API called with ID:', id);
+  const response = await Http.patch(`/api/auth/update-profile/${id}`, payload, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return response.data.data;
 };
 
 export const getWishlistByUserId = async (userId: string) => {

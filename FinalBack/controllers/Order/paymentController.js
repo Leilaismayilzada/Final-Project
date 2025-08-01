@@ -25,7 +25,6 @@ const createPaymentSession = async (req, res) => {
             product_data: {
               name: item.name,
               description: `${item.color || ""} ${item.size || ""}`.trim(),
-              // ⚠️ Problemli images sahəsi – artıq qorunur
               images:
                 item.imageUrl &&
                 item.imageUrl.startsWith("http") &&

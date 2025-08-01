@@ -31,7 +31,6 @@ const ThankYouPage = () => {
         const card = session.payment_intent?.payment_method?.card;
         setSession(session);
 
-        // userId localStorage/cookie-dən
         const userCookie = getCookie('user');
         const userId = userCookie
           ? JSON.parse(userCookie.toString())?.id
@@ -45,7 +44,6 @@ const ThankYouPage = () => {
         const parsedInfo = JSON.parse(checkoutInfo);
         const parsedItems = JSON.parse(orderItems);
 
-        // ✅ 1. ORDER YARAT
         const orderPayload = {
           userId,
           shippingAddress: {
@@ -81,14 +79,13 @@ const ThankYouPage = () => {
           localStorage.removeItem('orderItems');
         }
 
-        // ✅ 2. STOK AZALT + CART TƏMİZLƏ
         await fetch('http://localhost:3000/orders/stock-update', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ userId, items: parsedItems }),
         });
 
-        clearCart(); // Zustand frontend cart sıfırlanır
+        clearCart();
       } catch (err) {
         console.error('Thank you page error:', err);
       } finally {

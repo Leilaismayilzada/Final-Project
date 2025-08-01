@@ -307,7 +307,6 @@ const ProductTable = () => {
         ))}
       </div>
 
-      {/* Custom Dialog with full Formik form */}
       <CustomDialog
         open={openAddProduct}
         setOpen={setOpenAddProduct}

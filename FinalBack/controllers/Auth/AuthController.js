@@ -1,11 +1,9 @@
-// controllers/Auth/AuthController.js
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const User = require("../../Schema/AuthSchema/user.js");
 const mongoose = require("mongoose");
 const JWT_SECRET = process.env.JWT_SECRET || "sjakajlisajsaljsahsg";
 
-// Get all users
 const getAuthController = async (req, res) => {
   try {
     const users = await User.find().select("-password");
@@ -23,7 +21,6 @@ const getAuthController = async (req, res) => {
   }
 };
 
-// Get a user by ID
 const getAuthByIdController = async (req, res) => {
   try {
     const { id } = req.params;
@@ -47,48 +44,39 @@ const getAuthByIdController = async (req, res) => {
   }
 };
 
-// controllers/Auth/AuthController.js (dəyişdirilmiş RegisterController)
 const RegisterController = async (req, res) => {
   try {
-    const { name, password, email, role } = req.body;
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res
-        .status(409)
-        .json({ message: "Email already exists", success: false });
-    }
+    const { name, email, password } = req.body;
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const profileImage = req.file
-      ? `/uploads/profileImages/${req.file.filename}`
-      : "";
+    const photo = req.file ? `/uploads/${req.file.filename}` : "";
 
     const newUser = new User({
       name,
       email,
       password: hashedPassword,
-      role,
-      profileImage,
+      role: "client",
+      photo,
     });
+
     await newUser.save();
 
     res.status(201).json({
+      success: true,
       data: {
         id: newUser._id,
         name: newUser.name,
         email: newUser.email,
+        password: newUser.password,
+        photo: newUser.photo,
         role: newUser.role,
-        profileImage: newUser.profileImage,
       },
-      message: "User registered successfully",
-      success: true,
     });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Server error while registering user", success: false });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
   }
 };
+
 const AuthLoginController = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -103,12 +91,10 @@ const AuthLoginController = async (req, res) => {
       return res.status(400).json({ message: "Şifrə yalnışdır" });
     }
 
-    // ✅ Token yaradılır
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
       expiresIn: "7d",
     });
 
-    // ❌ Cookie yoxdur — sadəcə cavabda qaytarılır
     res.status(200).json({
       success: true,
       token,
@@ -131,25 +117,99 @@ const AuthLogoutController = async (req, res) => {
   return res.status(200).json({ message: "Çıxış edildi", success: true });
 };
 
-// const getProfileController = async (req, res) => {
-//   try {
-//     const userId = req.userId;
-//     const user = await User.findById(userId).select('-password');
-//     if (!user) {
-//       return res.status(404).json({ message: 'User not found' });
-//     }
+const updateProfileController = async (req, res) => {
+  try {
+    const userId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res
+        .status(400)
+        .json({ message: "Invalid user ID format", success: false });
+    }
 
-//     res.status(200).json({ user });
-//   } catch (err) {
-//     console.error('Profile error:', err);
-//     res.status(500).json({ message: 'Server error' });
-//   }
-// };
+    const { name, email, password } = req.body;
+    if (!name || !email) {
+      return res
+        .status(400)
+        .json({ message: "Ad və Email tələb olunur", success: false });
+    }
+    const updatedFields = { name, email };
+
+    if (password && password.trim() !== "") {
+      const hashed = await bcrypt.hash(password, 10);
+      updatedFields.password = hashed;
+    }
+
+    if (req.file) {
+      updatedFields.photo = `/uploads/${req.file.filename}`;
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(userId, updatedFields, {
+      new: true,
+    }).select("-password");
+
+    if (!updatedUser) {
+      return res
+        .status(404)
+        .json({ message: "İstifadəçi tapılmadı", success: false });
+    }
+
+    res.status(200).json({ success: true, data: updatedUser });
+  } catch (error) {
+    console.error("Profil yeniləmə xətası:", error);
+    res.status(500).json({ message: "Server xətası", success: false });
+  }
+};
+
+const getProfileController = async (req, res) => {
+  try {
+    const userId = req.user?.id || req.body.id;
+    const user = await User.findById(userId).select("-__v");
+
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    res.status(200).json({
+      success: true,
+      data: user,
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+const getProfileByIdController = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const user = await User.findById(id);
+    if (!user) {
+      return res
+        .status(404)
+        .json({ success: false, message: "İstifadəçi tapılmadı" });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        photo: user.photo,
+        password: user.password,
+        role: user.role,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: "Server xətası" });
+  }
+};
+
 module.exports = {
   getAuthController,
   RegisterController,
   getAuthByIdController,
   AuthLoginController,
   AuthLogoutController,
-  // getProfileController
+  updateProfileController,
+  getProfileController,
+  getProfileByIdController,
 };

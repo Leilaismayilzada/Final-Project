@@ -12,8 +12,8 @@ const router = require("express").Router();
 const auth = require("../../../middlewares/authMiddleware");
 const role = require("../../../middlewares/roleMiddleware");
 
-router.post("/", createOrder); // POST /order
-router.get("/", getAllOrders); // GET /order (admin üçün)
+router.post("/", createOrder);
+router.get("/", getAllOrders);
 router.patch("/:id/status", updateOrderStatus);
 router.get("/user/:userId", getUserOrders);
 router.post("/stock-update", updateStockAndClearCart);

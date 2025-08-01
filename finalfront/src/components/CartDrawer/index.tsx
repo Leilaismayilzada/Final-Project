@@ -50,7 +50,7 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
         <Drawer.Overlay className="fixed inset-0 bg-black/40 z-40" />
         <Drawer.Content className="fixed right-0 top-0 h-full w-[400px] bg-white shadow-2xl z-50 flex flex-col animate-slide-in">
           <div className="p-6 border-b flex justify-between items-center">
-            <h2 className="text-lg font-semibold">Cart</h2>
+            <h2 className="text-lg font-semibold">Shopping Cart</h2>
             <Button variant="ghost" onClick={onClose}>
               <X />
             </Button>
@@ -58,7 +58,9 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
 
           <div className="flex-1 overflow-y-auto p-6">
             {items.length === 0 ? (
-              <p className="text-gray-500 text-center mt-10">Cart is empty</p>
+              <p className="text-gray-500 text-center mt-10">
+                Your cart is currently empty
+              </p>
             ) : (
               <div className="space-y-6">
                 {items.map((item, idx) => (
@@ -119,7 +121,7 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
                       {item.stock !== undefined &&
                         item.quantity >= item.stock && (
                           <p className="text-xs text-red-500 mt-1">
-                            Maksimum stok sayına çatıldı
+                            Maximum stock reached
                           </p>
                         )}
                     </div>
@@ -140,14 +142,14 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
               className="w-full bg-black text-white hover:bg-gray-900"
               onClick={handleCheckout}
             >
-              Checkout
+              Proceed to Checkout
             </Button>
             <Button
               variant="outline"
               className="w-full mt-2"
               onClick={handleViewCart}
             >
-              View Cart
+              View Full Cart
             </Button>
           </div>
         </Drawer.Content>

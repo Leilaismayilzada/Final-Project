@@ -22,7 +22,6 @@ export default function SearchDrawer({ open, onClose }: SearchDrawerProps) {
     null,
   );
 
-  // Fetch all products once
   useEffect(() => {
     getApi<ProductsCardsProps[]>('/api/mainproducts')
       .then((res) => {
@@ -36,7 +35,6 @@ export default function SearchDrawer({ open, onClose }: SearchDrawerProps) {
       });
   }, []);
 
-  // For Network visibility only
   useEffect(() => {
     const delay = setTimeout(() => {
       if (query.trim()) {
@@ -48,7 +46,6 @@ export default function SearchDrawer({ open, onClose }: SearchDrawerProps) {
     return () => clearTimeout(delay);
   }, [query]);
 
-  // Local filtering
   useEffect(() => {
     const delay = setTimeout(() => {
       if (query.trim()) {
@@ -68,7 +65,6 @@ export default function SearchDrawer({ open, onClose }: SearchDrawerProps) {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
         <Dialog.Content className="fixed left-1/2 top-20 z-50 w-[95%] max-w-6xl -translate-x-1/2 bg-white rounded-2xl shadow-xl p-6">
-          {/* 🔍 Search input */}
           <div className="flex items-center gap-4 border border-gray-300 rounded-md px-4 py-2 mb-6">
             <Input
               placeholder="Search products..."
@@ -83,8 +79,6 @@ export default function SearchDrawer({ open, onClose }: SearchDrawerProps) {
               <X size={20} />
             </button>
           </div>
-
-          {/* 🧾 Scrollable Results */}
           <div className="max-h-[65vh] overflow-y-auto pr-1 custom-scrollbar">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {results.length > 0 ? (
@@ -104,8 +98,7 @@ export default function SearchDrawer({ open, onClose }: SearchDrawerProps) {
               ) : null}
             </div>
           </div>
-
-          {/* 📦 Product Modal */}
+          \{' '}
           {selectedProductId && (
             <ProductDetailModal
               open={!!selectedProductId}

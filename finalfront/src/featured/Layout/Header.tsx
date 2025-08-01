@@ -141,12 +141,11 @@ const Header = () => {
 
           <button
             onClick={() => {
-              const token = getCookie('token');
-              if (!token) {
+              if (!isLoggedIn) {
                 router.push('/login');
-                return;
+              } else {
+                router.push('/wishlist');
               }
-              router.push('/wishlist');
             }}
             className="relative hidden md:block"
             title="Wishlist"

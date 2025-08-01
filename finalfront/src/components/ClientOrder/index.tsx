@@ -201,8 +201,6 @@ const MyOrdersPage = () => {
                   </motion.div>
                 )}
               </AnimatePresence>
-
-              {/* Hidden receipt for PDF */}
               <div id={`receipt-${order._id}`} className="hidden">
                 <h2>Order Receipt</h2>
                 <p>Order ID: #{order._id}</p>

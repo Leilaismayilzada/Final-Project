@@ -18,7 +18,6 @@ const Contactpage = () => {
 
   return (
     <div>
-      {/* Hero / Breadcrumb */}
       <div className="relative h-[300px] w-full overflow-hidden">
         <Image
           src="https://wpbingo-adena.myshopify.com/cdn/shop/files/bg-breadcrumb.jpg?v=1729845504"
@@ -32,7 +31,6 @@ const Contactpage = () => {
         </div>
       </div>
 
-      {/* Google Map */}
       <div className="w-full h-[500px] mt-10 px-4 md:px-10">
         <iframe
           title="Adena Store Location - San Francisco"
@@ -46,9 +44,7 @@ const Contactpage = () => {
         ></iframe>
       </div>
 
-      {/* Contact Section */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-10 px-4 md:px-10 py-16">
-        {/* Contact Form */}
         <div className="md:col-span-2">
           <h2 className="text-2xl font-semibold mb-6">Contact Details</h2>
           <form className="space-y-6">
@@ -87,7 +83,6 @@ const Contactpage = () => {
           </form>
         </div>
 
-        {/* Contact Info */}
         <div className="bg-[#f7f4ef] p-6 rounded-md shadow-sm">
           <h3 className="text-xl font-semibold mb-4">Get in touch</h3>
 
@@ -129,7 +124,6 @@ const Contactpage = () => {
       </div>
       <div className="bg-[#f7f4ef] py-16 px-4 md:px-10">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-          {/* Text Section */}
           <div className="text-center md:text-left">
             <h2 className="text-2xl font-semibold mb-2">NEWSLETTER SIGN-UP</h2>
             <p className="text-sm text-gray-700">
@@ -137,7 +131,6 @@ const Contactpage = () => {
             </p>
           </div>
 
-          {/* Input + Button */}
           <form className="flex w-full max-w-md border-b border-black">
             <input
               type="email"

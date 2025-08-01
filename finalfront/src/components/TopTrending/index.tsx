@@ -9,7 +9,6 @@ interface Category {
   _id: string;
   name: string;
 }
-// types/Product.ts
 export interface ProductVariant {
   _id: string;
   color?: { name: string; code: string };

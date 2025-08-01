@@ -43,7 +43,6 @@ const CheckoutPage = () => {
   };
 
   const handlePayment = async () => {
-    // Əgər form məlumatları boşdursa xəbərdarlıq et
     if (!form.firstName || !form.lastName || !form.email || !form.address) {
       alert('Please fill in all required fields.');
       return;
@@ -105,7 +104,7 @@ const CheckoutPage = () => {
 
   return (
     <div className="max-w-4xl mx-auto py-10 px-4 grid grid-cols-1 md:grid-cols-2 gap-10">
-      {/* LEFT - FORM */}
+      \{' '}
       <div className="space-y-6">
         <h1 className="text-2xl font-bold">Shipping Information</h1>
 
@@ -175,8 +174,6 @@ const CheckoutPage = () => {
           className="w-full border p-3 rounded-md"
         />
       </div>
-
-      {/* RIGHT - SUMMARY */}
       <div className="border rounded-lg p-6 bg-gray-50">
         <h2 className="text-xl font-semibold mb-4">Order Summary</h2>
         <ul className="divide-y text-sm">

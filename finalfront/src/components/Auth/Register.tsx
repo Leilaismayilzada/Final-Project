@@ -35,6 +35,11 @@ const RegisterPage = () => {
             'registeredUser',
             JSON.stringify({ name, email, profileImage: base64 }),
           );
+          localStorage.setItem(
+            'registeredUser',
+            JSON.stringify(response.data.user),
+          );
+
           toast.success('Registration successful!');
           setTimeout(() => router.push('/login'), 1200);
         };
@@ -96,7 +101,6 @@ const RegisterPage = () => {
                   className="text-red-500 text-sm mt-1"
                 />
               </div>
-
               <div>
                 <Field
                   name="email"
@@ -110,7 +114,6 @@ const RegisterPage = () => {
                   className="text-red-500 text-sm mt-1"
                 />
               </div>
-
               <div>
                 <Field
                   name="password"
@@ -123,23 +126,7 @@ const RegisterPage = () => {
                   component="div"
                   className="text-red-500 text-sm mt-1"
                 />
-              </div>
-
-              <div>
-                <label className="text-sm text-[#5a4633] font-medium">
-                  Profile Image
-                </label>
-                <input
-                  name="profileImage"
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) =>
-                    setFieldValue('profileImage', e.currentTarget.files?.[0])
-                  }
-                  className="mt-1 block w-full text-sm text-[#5a4633] file:mr-4 file:py-1 file:px-3 file:border file:rounded file:border-[#d8c5b0] file:bg-[#f3ede6] file:text-[#5a4633] hover:file:bg-[#e3d6c5]"
-                />
-              </div>
-
+              </div>{' '}
               <button
                 type="submit"
                 disabled={isSubmitting}

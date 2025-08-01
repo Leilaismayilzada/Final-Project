@@ -1,4 +1,3 @@
-// controllers/searchController.js
 const Product = require("../../Schema/MainProductsSchema/MainProductsSchema");
 
 const searchController = async (req, res) => {

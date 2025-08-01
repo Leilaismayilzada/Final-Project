@@ -19,5 +19,7 @@ export const QUERY_KEYS_BRANDS = {
   getBrandsById: 'GET_BRANDS_BY_ID',
 };
 export const QUERY_KEYS_AUTH = {
-  ME: 'auth-me',
+  profile: 'GET_AUTH_PROFILE',
+  update: 'UPDATE_AUTH_PROFILE',
+  logout: 'AUTH_LOGOUT',
 };

@@ -21,7 +21,7 @@ export default function AdminLoginPage() {
       const res = await axios.post(
         'http://localhost:3000/admin/auth/login',
         { email, password },
-        { withCredentials: true }, // Cookie üçün vacibdir
+        { withCredentials: true },
       );
 
       const user = res.data.user;
