@@ -3,6 +3,9 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { getCookie } from 'cookies-next';
+
+import { useCartStore } from '@/store/useCartStore';
 
 const ThankYouPage = () => {
   const searchParams = useSearchParams();
@@ -13,6 +16,8 @@ const ThankYouPage = () => {
   const [orderCreated, setOrderCreated] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
 
+  const { items, clearCart } = useCartStore(); // Zustand cart
+
   useEffect(() => {
     const fetchSession = async () => {
       if (!sessionId) return;
@@ -22,30 +27,34 @@ const ThankYouPage = () => {
           `http://localhost:3000/payment/session/${sessionId}`,
         );
         const data = await res.json();
-
         const session = data.session;
         const card = session.payment_intent?.payment_method?.card;
-
         setSession(session);
 
+        // userId localStorage/cookie-dən
+        const userCookie = getCookie('user');
+        const userId = userCookie
+          ? JSON.parse(userCookie.toString())?.id
+          : 'guest';
+
+        const checkoutInfo = localStorage.getItem('checkoutInfo');
+        const orderItems = localStorage.getItem('orderItems');
+
+        if (!checkoutInfo || !orderItems) return;
+
+        const parsedInfo = JSON.parse(checkoutInfo);
+        const parsedItems = JSON.parse(orderItems);
+
+        // ✅ 1. ORDER YARAT
         const orderPayload = {
-          userId: session.customer_email || 'guest',
+          userId,
           shippingAddress: {
-            fullName: session?.shipping?.name || '—',
-            address: session?.shipping?.address?.line1 || '—',
-            city: session?.shipping?.address?.city || '—',
-            phone: session?.customer_details?.phone || '—',
+            fullName: parsedInfo.fullName,
+            address: parsedInfo.address,
+            city: parsedInfo.city,
+            phone: parsedInfo.phone || '—',
           },
-          items: [
-            {
-              name: 'Cuban Link Chain Bracelet',
-              quantity: 1,
-              price: 70,
-              color: 'Tie-dye',
-              size: 'S',
-              imageUrl: 'https://via.placeholder.com/150',
-            },
-          ],
+          items: parsedItems,
           totalPrice: session.amount_total / 100,
           status: 'confirmed',
           payment: {
@@ -58,11 +67,9 @@ const ThankYouPage = () => {
           },
         };
 
-        const resOrder = await fetch('http://localhost:3000/admin/order', {
+        const resOrder = await fetch('http://localhost:3000/orders', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(orderPayload),
         });
 
@@ -70,16 +77,27 @@ const ThankYouPage = () => {
         if (resOrder.ok) {
           setOrderCreated(true);
           setOrderId(createdOrder?.data?._id || null);
+          localStorage.removeItem('checkoutInfo');
+          localStorage.removeItem('orderItems');
         }
+
+        // ✅ 2. STOK AZALT + CART TƏMİZLƏ
+        await fetch('http://localhost:3000/orders/stock-update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, items: parsedItems }),
+        });
+
+        clearCart(); // Zustand frontend cart sıfırlanır
       } catch (err) {
-        console.error('Failed to fetch session or create order:', err);
+        console.error('Thank you page error:', err);
       } finally {
         setLoading(false);
       }
     };
 
     fetchSession();
-  }, [sessionId]);
+  }, [sessionId, clearCart]);
 
   if (loading) {
     return (
@@ -124,25 +142,12 @@ const ThankYouPage = () => {
               </p>
               <p>
                 <strong>Card:</strong>{' '}
-                {session?.payment_intent?.payment_method?.card?.brand?.toUpperCase()}{' '}
-                ••••{session?.payment_intent?.payment_method?.card?.last4}
+                {session.payment_intent?.payment_method?.card?.brand?.toUpperCase()}{' '}
+                ••••{session.payment_intent?.payment_method?.card?.last4}
               </p>
             </div>
           </div>
         )}
-
-        {/* Product list */}
-        <div className="mt-6 border-t border-gray-100 pt-6">
-          <h2 className="text-lg font-semibold text-gray-800 mb-2">
-            🛍️ Products
-          </h2>
-          <ul className="text-sm text-gray-700 space-y-2">
-            <li>
-              <span className="font-medium">Cuban Link Chain Bracelet</span> — 1
-              × $70.00 (Tie-dye, Size S)
-            </li>
-          </ul>
-        </div>
 
         {orderCreated && (
           <p className="mt-6 text-sm text-center text-green-600 font-medium">

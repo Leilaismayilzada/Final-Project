@@ -1,9 +1,12 @@
 'use client';
+
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FaEdit, FaPlus, FaTrash } from 'react-icons/fa';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { Formik, Form, Field, ErrorMessage } from 'formik';
+import * as Yup from 'yup';
 
 import CustomDialog from '../Dialog';
 import LaoadingApiData from '../Loading/Isloading';
@@ -17,6 +20,8 @@ const ProductTable = () => {
   const [openAddProduct, setOpenAddProduct] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editId, setEditId] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
 
   const [form, setForm] = useState({
     title: '',
@@ -31,14 +36,18 @@ const ProductTable = () => {
   });
 
   const [variants, setVariants] = useState([
-    {
-      colorId: '',
-      sizeId: '',
-      stock: '',
-      imageUrl: '',
-      hoverImgUrl: '',
-    },
+    { colorId: '', sizeId: '', stock: '', imageUrl: '', hoverImgUrl: '' },
   ]);
+
+  const validationSchema = Yup.object({
+    title: Yup.string().required('Title is required'),
+    descriptionModel: Yup.string().required('Description is required'),
+    imageUrl: Yup.string().url().required('Main image URL is required'),
+    hoverImgUrl: Yup.string().url().required('Hover image URL is required'),
+    price: Yup.number().min(0).required('Price is required'),
+    discount: Yup.number().min(0).required('Discount price is required'),
+    categoryId: Yup.string().required('Category is required'),
+  });
 
   const resetForm = () => {
     setForm({
@@ -53,13 +62,7 @@ const ProductTable = () => {
       sizeId: '',
     });
     setVariants([
-      {
-        colorId: '',
-        sizeId: '',
-        stock: '',
-        imageUrl: '',
-        hoverImgUrl: '',
-      },
+      { colorId: '', sizeId: '', stock: '', imageUrl: '', hoverImgUrl: '' },
     ]);
     setIsEditing(false);
     setEditId('');
@@ -86,9 +89,7 @@ const ProductTable = () => {
           })),
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS_PRODUCTS.getProducts],
-      });
+      queryClient.invalidateQueries([QUERY_KEYS_PRODUCTS.getProducts]);
       toast.success('Product created successfully');
       setOpenAddProduct(false);
     },
@@ -117,9 +118,7 @@ const ProductTable = () => {
           })),
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS_PRODUCTS.getProducts],
-      });
+      queryClient.invalidateQueries([QUERY_KEYS_PRODUCTS.getProducts]);
       toast.success('Product updated successfully');
       setOpenAddProduct(false);
     },
@@ -130,9 +129,7 @@ const ProductTable = () => {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteApi('admin/mainproducts', id),
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS_PRODUCTS.getProducts],
-      });
+      queryClient.invalidateQueries([QUERY_KEYS_PRODUCTS.getProducts]);
       toast.success('Product deleted successfully');
     },
     onError: () => toast.error('Failed to delete product'),
@@ -142,16 +139,6 @@ const ProductTable = () => {
     if (confirm('Are you sure you want to delete this product?')) {
       deleteMutation.mutate(id);
     }
-  };
-
-  const handleChange = (e: any) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleCreateProduct = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!form.title.trim()) return toast.error('Product title is required');
-    isEditing ? editMutation.mutate(form) : mutate(form);
   };
 
   const handleEdit = (product: any) => {
@@ -201,14 +188,18 @@ const ProductTable = () => {
   });
 
   if (isLoading) return <LaoadingApiData />;
-  if (isError)
-    return <p className="text-center text-red-500">Error: {error.message}</p>;
+  if (isError) return <p className="text-red-500">{error.message}</p>;
+
+  const paginatedData = data?.data?.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage,
+  );
 
   return (
-    <div className="relative p-4 bg-[#fdfaf6] min-h-screen">
+    <div className="relative p-6 bg-[#fdfaf6] min-h-screen ">
       <ToastContainer />
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-bold text-[#5c4033]">Products</h2>
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-semibold text-[#5c4033]">All Products</h2>
         <button
           onClick={() => {
             resetForm();
@@ -220,72 +211,60 @@ const ProductTable = () => {
         </button>
       </div>
 
-      <div className="overflow-x-auto border border-[#e4d5c7] rounded-xl shadow-sm bg-white">
+      <div className="overflow-x-auto border border-[#e4d5c7] rounded-xl shadow bg-white">
         <table className="min-w-full divide-y divide-[#e4d5c7] text-sm">
-          <thead className="bg-[#e9e2d0] text-[#5c4033]">
+          <thead className="bg-[#f3eadc] text-[#5c4033] text-xs uppercase tracking-wider">
             <tr>
-              {[
-                'Image',
-                'Hover Image',
-                'Title',
-                'Description',
-                'Price',
-                'Discount',
-                'Stock',
-                'Variants',
-                'Actions',
-              ].map((heading) => (
-                <th
-                  key={heading}
-                  className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider"
-                >
-                  {heading}
-                </th>
-              ))}
+              <th className="p-3 text-left">Image</th>
+              <th className="p-3 text-left">Hover</th>
+              <th className="p-3 text-left">Title</th>
+              <th className="p-3 text-left">Description</th>
+              <th className="p-3 text-left">Price</th>
+              <th className="p-3 text-left">Discount</th>
+              <th className="p-3 text-left">Stock</th>
+              <th className="p-3 text-left">Variants</th>
+              <th className="p-3 text-left">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#eee1d5] text-[#5c4033]">
-            {data?.data?.map((product: any) => (
+            {paginatedData?.map((product: any) => (
               <tr
                 key={product._id}
-                className="hover:bg-[#f5ede3] transition-all"
+                className="hover:bg-[#f9f4ef] transition-all duration-200"
               >
-                <td className="px-4 py-3">
+                <td className="p-2">
                   <img
                     src={product.imageUrl}
                     className="w-14 h-14 object-cover rounded border"
-                    alt="main"
                   />
                 </td>
-                <td className="px-4 py-3">
+                <td className="p-2">
                   <img
                     src={product.hoverImgUrl}
                     className="w-14 h-14 object-cover rounded border"
-                    alt="hover"
                   />
                 </td>
-                <td className="px-4 py-3 font-medium">{product.name}</td>
-                <td className="px-4 py-3 text-sm">
+                <td className="p-2 font-medium">{product.name}</td>
+                <td className="p-2 text-sm">
                   {product.descriptionModel?.slice(0, 60)}...
                 </td>
-                <td className="px-4 py-3 text-green-600 font-semibold">
+                <td className="p-2 text-green-600 font-semibold">
                   ${product.price}
                 </td>
-                <td className="px-4 py-3 text-red-500 font-semibold">
+                <td className="p-2 text-red-500 font-semibold">
                   ${product.discountPrice}
                 </td>
-                <td className="px-4 py-3 text-center">
+                <td className="p-2 text-center">
                   {product.variants.reduce(
                     (acc: number, v: any) => acc + Number(v.stock),
                     0,
                   )}
                 </td>
-                <td className="px-4 py-3 text-xs space-y-1">
-                  {product.variants.map((v: any, idx: number) => (
-                    <div key={idx} className="flex items-center gap-2">
+                <td className="p-2 text-xs space-y-1">
+                  {product.variants.map((v: any, i: number) => (
+                    <div key={i} className="flex items-center gap-2">
                       <span
-                        className="w-5 h-5 rounded-full border"
-                        title={v.color?.name}
+                        className="w-4 h-4 rounded-full border"
                         style={{ backgroundColor: v.color?.code }}
                       />
                       <span>{v.size?.name}</span>
@@ -293,7 +272,7 @@ const ProductTable = () => {
                     </div>
                   ))}
                 </td>
-                <td className="px-4 py-3 flex items-center gap-2">
+                <td className="p-2 flex items-center gap-3">
                   <button title="Edit" onClick={() => handleEdit(product)}>
                     <FaEdit className="text-[#5c4033] hover:text-[#a47148]" />
                   </button>
@@ -310,91 +289,126 @@ const ProductTable = () => {
         </table>
       </div>
 
+      <div className="flex justify-center mt-6 gap-1">
+        {Array.from({
+          length: Math.ceil(data?.data?.length / itemsPerPage),
+        }).map((_, i) => (
+          <button
+            key={i}
+            onClick={() => setCurrentPage(i + 1)}
+            className={`px-3 py-1 text-sm rounded shadow ${
+              currentPage === i + 1
+                ? 'bg-[#5c4033] text-white'
+                : 'bg-[#f2e8dd] text-[#5c4033] hover:bg-[#e6ddd3]'
+            }`}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
+
+      {/* Custom Dialog with full Formik form */}
       <CustomDialog
         open={openAddProduct}
         setOpen={setOpenAddProduct}
         header={isEditing ? 'Edit Product' : 'Add New Product'}
         showTrigger={false}
       >
-        <form
-          onSubmit={handleCreateProduct}
-          className="space-y-6 max-h-[80vh] overflow-y-auto pr-2"
+        <Formik
+          initialValues={form}
+          enableReinitialize
+          validationSchema={validationSchema}
+          onSubmit={(values) => {
+            isEditing ? editMutation.mutate(values) : mutate(values);
+          }}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {[
-              { name: 'title', label: 'Title' },
-              { name: 'descriptionModel', label: 'Description' },
-              { name: 'imageUrl', label: 'Main Image URL' },
-              { name: 'hoverImgUrl', label: 'Hover Image URL' },
-              { name: 'price', label: 'Price', type: 'number' },
-              { name: 'discount', label: 'Discount Price', type: 'number' },
-            ].map(({ name, label, type }) => (
-              <div key={name} className="flex flex-col">
+          {() => (
+            <Form className="space-y-6 max-h-[80vh] overflow-y-auto pr-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {[
+                  'title',
+                  'descriptionModel',
+                  'imageUrl',
+                  'hoverImgUrl',
+                  'price',
+                  'discount',
+                ].map((name) => (
+                  <div key={name} className="flex flex-col">
+                    <label
+                      htmlFor={name}
+                      className="text-sm font-medium text-[#5c4033] mb-1 capitalize"
+                    >
+                      {name.replace(/([A-Z])/g, ' $1')}
+                    </label>
+                    <Field
+                      name={name}
+                      type={
+                        name === 'price' || name === 'discount'
+                          ? 'number'
+                          : 'text'
+                      }
+                      className="border border-[#d6c3b8] p-2 rounded-md"
+                    />
+                    <ErrorMessage
+                      name={name}
+                      component="div"
+                      className="text-red-500 text-xs mt-1"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-col">
                 <label
-                  htmlFor={name}
+                  htmlFor="categoryId"
                   className="text-sm font-medium mb-1 text-[#5c4033]"
                 >
-                  {label}
+                  Category
                 </label>
-                <input
-                  type={type || 'text'}
-                  name={name}
-                  id={name}
-                  placeholder={label}
-                  value={(form as any)[name]}
-                  onChange={handleChange}
-                  className="border border-[#d6c3b8] p-2 rounded-md focus:outline-none"
+                <Field
+                  as="select"
+                  name="categoryId"
+                  className="border border-[#d6c3b8] px-3 py-2 rounded-md"
+                >
+                  <option value="">Select Category</option>
+                  {productCategoryData?.data?.map((cat: any) => (
+                    <option key={cat._id} value={cat._id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </Field>
+                <ErrorMessage
+                  name="categoryId"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
                 />
               </div>
-            ))}
-          </div>
 
-          <div className="flex flex-col">
-            <label
-              htmlFor="categoryId"
-              className="text-sm font-medium mb-1 text-[#5c4033]"
-            >
-              Category
-            </label>
-            <select
-              name="categoryId"
-              id="categoryId"
-              value={form.categoryId}
-              onChange={handleChange}
-              className="border border-[#d6c3b8] px-3 py-2 rounded-md"
-            >
-              <option value="">Select Category</option>
-              {productCategoryData?.data?.map((cat: any) => (
-                <option key={cat._id} value={cat._id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-          </div>
+              <ProductVariants
+                variants={variants}
+                setVariants={setVariants}
+                colors={productColorData?.data || []}
+                sizes={productSizeData?.data || []}
+              />
 
-          <ProductVariants
-            variants={variants}
-            setVariants={setVariants}
-            colors={productColorData?.data || []}
-            sizes={productSizeData?.data || []}
-          />
-
-          <div className="mt-6 flex justify-end">
-            <button
-              disabled={isPending || editMutation.isPending}
-              type="submit"
-              className="bg-[#8b5e3c] text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50 hover:bg-[#a47148]"
-            >
-              {isEditing
-                ? editMutation.isPending
-                  ? 'Updating...'
-                  : 'Update Product'
-                : isPending
-                  ? 'Creating...'
-                  : 'Add Product'}
-            </button>
-          </div>
-        </form>
+              <div className="mt-6 flex justify-end">
+                <button
+                  disabled={isPending || editMutation.isPending}
+                  type="submit"
+                  className="bg-[#8b5e3c] text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50 hover:bg-[#a47148]"
+                >
+                  {isEditing
+                    ? editMutation.isPending
+                      ? 'Updating...'
+                      : 'Update Product'
+                    : isPending
+                      ? 'Creating...'
+                      : 'Add Product'}
+                </button>
+              </div>
+            </Form>
+          )}
+        </Formik>
       </CustomDialog>
     </div>
   );

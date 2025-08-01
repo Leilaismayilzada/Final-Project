@@ -8,7 +8,7 @@ const productVariantSchema = require("../../Schema/MainProductsSchema/ProductVar
 const getProductController = async (req, res) => {
   const { color, size, category, maxPrice, inStock } = req.query;
   const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 9;
+  const limit = parseInt(req.query.limit) || 56;
   const skip = (page - 1) * limit;
   const sort = req.query.sort || "az";
 
@@ -286,12 +286,10 @@ const createProductController = async (req, res) => {
       createdVariants.push(variant);
     }
 
-    res
-      .status(201)
-      .json({
-        data: { product, variants: createdVariants },
-        message: "Product and variants created successfully",
-      });
+    res.status(201).json({
+      data: { product, variants: createdVariants },
+      message: "Product and variants created successfully",
+    });
   } catch (error) {
     res
       .status(400)
@@ -306,12 +304,10 @@ const deleteProductController = async (req, res) => {
     if (!deleted) return res.status(404).json({ message: "Product not found" });
 
     await productVariantSchema.deleteMany({ productId: id });
-    res
-      .status(200)
-      .json({
-        data: deleted,
-        message: "Product and its variants deleted successfully",
-      });
+    res.status(200).json({
+      data: deleted,
+      message: "Product and its variants deleted successfully",
+    });
   } catch (error) {
     res
       .status(500)
@@ -393,24 +389,105 @@ const getProductsByVariantColor = async (req, res) => {
 
     const totalDocs = totalArr[0]?.count || 0;
 
-    res
-      .status(200)
-      .json({
-        data: products,
-        total: Math.ceil(totalDocs / limit),
-        page,
-        limit,
-        message: "Filtered products by variant color",
-      });
+    res.status(200).json({
+      data: products,
+      total: Math.ceil(totalDocs / limit),
+      page,
+      limit,
+      message: "Filtered products by variant color",
+    });
   } catch (error) {
-    res
-      .status(500)
-      .json({
-        message: "Error fetching filtered products",
-        error: error.message,
-      });
+    res.status(500).json({
+      message: "Error fetching filtered products",
+      error: error.message,
+    });
   }
 };
+
+// const updateProductController = async (req, res) => {
+//   const { id } = req.params;
+//   const {
+//     name,
+//     descriptionModel,
+//     imageUrl,
+//     hoverImgUrl,
+//     price,
+//     discountPrice,
+//     categoryId,
+//     variants = [],
+//   } = req.body;
+
+//   try {
+//     if (!mongoose.Types.ObjectId.isValid(id)) {
+//       return res.status(400).json({ message: "Invalid product ID" });
+//     }
+
+//     const product = await productSchema.findById(id);
+//     if (!product) {
+//       return res.status(404).json({ message: "Product not found" });
+//     }
+
+//     const category = await productCategorySchema.findOne({
+//       _id: categoryId,
+//       isDeleted: false,
+//     });
+//     if (!category) {
+//       return res.status(400).json({ message: "Invalid or deleted category" });
+//     }
+
+//     product.name = name;
+//     product.descriptionModel = descriptionModel;
+//     product.imageUrl = imageUrl;
+//     product.hoverImgUrl = hoverImgUrl;
+//     product.price = price;
+//     product.discountPrice = discountPrice;
+//     product.categoryId = categoryId;
+//     await product.save();
+
+//     await productVariantSchema.deleteMany({ productId: id });
+
+//     const createdVariants = [];
+//     const seenVariantKeys = new Set();
+
+//     for (const v of variants) {
+//       const { colorId, sizeId, imageUrl: vImg, hoverImgUrl: vHover, stock } = v;
+
+//       if (!colorId || !sizeId || stock == null) continue;
+
+//       const [color, size] = await Promise.all([
+//         colorSchema.findOne({ _id: colorId, isDeleted: false }),
+//         productSizeSchema.findOne({ _id: sizeId, isDeleted: false }),
+//       ]);
+//       if (!color || !size) continue;
+
+//       const key = `${colorId}_${sizeId}`;
+//       if (seenVariantKeys.has(key)) continue;
+//       seenVariantKeys.add(key);
+
+//       const variant = await productVariantSchema.create({
+//         productId: id,
+//         colorId,
+//         sizeId,
+//         imageUrl: vImg,
+//         hoverImgUrl: vHover,
+//         stock,
+//       });
+
+//       createdVariants.push(variant);
+//     }
+
+//     return res.status(200).json({
+//       data: { product, variants: createdVariants },
+//       message: "Product and variants updated successfully",
+//     });
+//   } catch (error) {
+//     console.error("Update error:", error);
+//     return res.status(500).json({
+//       message: "Product update failed",
+//       error: error.message,
+//     });
+//   }
+// };
 
 const updateProductController = async (req, res) => {
   const { id } = req.params;
@@ -429,17 +506,19 @@ const updateProductController = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({ message: "Invalid product ID" });
     }
+
     const product = await productSchema.findById(id);
     if (!product) {
       return res.status(404).json({ message: "Product not found" });
     }
 
-    const category = await productCategorySchema.findOne({
-      _id: categoryId,
-      isDeleted: false,
-    });
+    if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+      return res.status(400).json({ message: "Invalid category ID format" });
+    }
+
+    const category = await productCategorySchema.findById(categoryId);
     if (!category) {
-      return res.status(400).json({ message: "Invalid or deleted category" });
+      return res.status(404).json({ message: "Category not found or deleted" });
     }
 
     product.name = name;
@@ -450,6 +529,7 @@ const updateProductController = async (req, res) => {
     product.discountPrice = discountPrice;
     product.categoryId = categoryId;
     await product.save();
+
     await productVariantSchema.deleteMany({ productId: id });
 
     const createdVariants = [];
@@ -461,8 +541,8 @@ const updateProductController = async (req, res) => {
       if (!colorId || !sizeId || stock == null) continue;
 
       const [color, size] = await Promise.all([
-        colorSchema.findOne({ _id: colorId, isDeleted: false }),
-        sizeSchema.findOne({ _id: sizeId, isDeleted: false }),
+        colorSchema.findById(colorId),
+        productSizeSchema.findById(sizeId),
       ]);
       if (!color || !size) continue;
 
@@ -487,7 +567,6 @@ const updateProductController = async (req, res) => {
       message: "Product and variants updated successfully",
     });
   } catch (error) {
-    console.error("Update error:", error);
     return res.status(500).json({
       message: "Product update failed",
       error: error.message,

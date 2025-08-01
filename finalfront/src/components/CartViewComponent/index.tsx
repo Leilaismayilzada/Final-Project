@@ -52,6 +52,8 @@ const CartViewComponent = () => {
       discount: discount.toFixed(2),
     };
     localStorage.setItem('checkoutInfo', JSON.stringify(checkoutData));
+    localStorage.setItem('orderItems', JSON.stringify(items)); // ✅ BUNU ƏLAVƏ ET
+
     router.push('/checkout');
   };
 

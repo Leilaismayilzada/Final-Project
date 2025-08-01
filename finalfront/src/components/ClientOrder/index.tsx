@@ -36,12 +36,14 @@ const MyOrdersPage = () => {
   const [openTrackerId, setOpenTrackerId] = useState<string | null>(null);
   const router = useRouter();
 
-  const userId = 'guest';
-
   useEffect(() => {
     const token = getCookie('token');
-    if (!token) {
-      router.push('/login'); // Token yoxdursa, login səhifəsinə yönləndir
+    const userCookie = getCookie('user');
+    const userId = userCookie ? JSON.parse(userCookie as string)?.id : 'guest';
+
+    if (!token || !userId) {
+      router.push('/login');
+      return;
     }
 
     const fetchUserOrders = async () => {
@@ -199,6 +201,26 @@ const MyOrdersPage = () => {
                   </motion.div>
                 )}
               </AnimatePresence>
+
+              {/* Hidden receipt for PDF */}
+              <div id={`receipt-${order._id}`} className="hidden">
+                <h2>Order Receipt</h2>
+                <p>Order ID: #{order._id}</p>
+                <p>Total: ${order.totalPrice}</p>
+                <p>Status: {order.status}</p>
+                <p>Customer: {order.shippingAddress.fullName}</p>
+                <p>
+                  Address: {order.shippingAddress.address},{' '}
+                  {order.shippingAddress.city}
+                </p>
+                {order.items.map((item, i) => (
+                  <div key={i}>
+                    <p>
+                      {item.name} – {item.quantity} × ${item.price}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         ))

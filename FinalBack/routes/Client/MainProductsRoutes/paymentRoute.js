@@ -8,8 +8,8 @@ const router = express.Router();
 const auth = require("../../../middlewares/authMiddleware");
 const role = require("../../../middlewares/roleMiddleware");
 
-router.post("/checkout", auth, role(["client"]), createPaymentSession);
+router.post("/checkout", createPaymentSession);
 
-router.get("/session/:id", auth, role(["client"]), getStripeSession);
+router.get("/session/:id", getStripeSession);
 
 module.exports = router;

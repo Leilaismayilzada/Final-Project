@@ -1,4 +1,3 @@
-// api.ts
 import axios from 'axios';
 
 const Http = axios.create({
@@ -106,12 +105,12 @@ export const validateCouponApi = async (code: string) => {
 };
 export const getProfileApi = async () => {
   const res = await Http.get('/api/auth/me');
-  return res.data.data; // ✅ backenddə return olunan .data içindən gəlir
+  return res.data.data;
 };
 
 export const updateProfileApi = async (formData: FormData) => {
   const res = await Http.put('/api/auth/me', formData);
-  return res.data.data; // ✅ formData ilə PUT istəyi
+  return res.data.data;
 };
 
 export const getWishlistByUserId = async (userId: string) => {

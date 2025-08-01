@@ -8,7 +8,7 @@ const MainProductsRoutes = require("./MainProductsRoutes/MainProductRoutes");
 // const AddToCardRoutes =require ('./MainProductsRoutes/Addtocard')
 const brandRoutes = require("./Brands/BrandsRouter");
 const BlogsRoutes = require("./Blogs/BlogRoutes");
-const Order = require("./Order/Order");
+const Order = require("./Order/Order.js");
 
 router.use("/mainproducts/category", MainProductsCategoryRoutes);
 router.use("/mainproducts/color", MainProductsColorRoutes);

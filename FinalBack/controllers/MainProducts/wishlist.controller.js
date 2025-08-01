@@ -3,10 +3,6 @@ const Wishlist = require("../../Schema/Wishlist/WishlistSchema");
 const getWishlist = async (req, res) => {
   try {
     const { userId } = req.params;
-
-    if (!userId)
-      return res.status(400).json({ message: "userId tələb olunur" });
-
     const wishlist = await Wishlist.findOne({ userId })
       .populate("items.productId")
       .populate("items.variantId");
@@ -21,11 +17,10 @@ const addToWishlist = async (req, res) => {
   try {
     const { userId, productId, variantId } = req.body;
 
-    if (!userId || !productId) {
+    if (!userId || !productId)
       return res
         .status(400)
         .json({ message: "userId və productId tələb olunur" });
-    }
 
     let wishlist = await Wishlist.findOne({ userId });
 

@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { ShoppingBag, Heart, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getCookie } from 'cookies-next';
-import toast from 'react-hot-toast';
+import toast, { Toaster } from 'react-hot-toast';
 
 import CartDrawer from '@/components/CartDrawer';
 import ProductDetailModal from '../ProductModel';
@@ -72,95 +72,63 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
       ? Math.round(((numPrice - numDiscountPrice) / numPrice) * 100)
       : 0;
 
-  const handleAddToCart = async () => {
-    if (!variant) return;
-
+  const handleAddToWishlist = async () => {
     if (!isLoggedIn) {
+      toast.error('Please login to add to wishlist');
       router.push('/login');
       return;
     }
 
     const userCookie = getCookie('user');
     const userId = userCookie ? JSON.parse(userCookie as string)?.id : null;
-
     if (!userId) {
-      toast.error('İstifadəçi tapılmadı');
+      toast.error('User not found');
       return;
     }
 
     try {
-      await fetch('http://localhost:3000/cart/add', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId,
-          productId: id,
-          variantId: variant._id,
-          quantity: 1,
-        }),
-      });
-
-      addItem({
-        name,
-        imageUrl: variant.imageUrl,
-        price: Number(discountPrice ?? price),
-        quantity: 1,
-        color: variant.color?.name,
-        size: variant.size?.name,
-        stock: variant.stock ?? 0,
-        productId: id,
-        variantId: variant._id,
-      });
-
-      setDrawerOpen(true);
+      await addToWishlistApi(userId, id, variant?._id);
+      toast.success('Added to wishlist');
+      setIsInWishlist(true);
     } catch (err) {
-      toast.error('Səbətə əlavə olunmadı');
+      toast.error('Failed to add to wishlist');
     }
   };
 
-  const handleAddToWishlist = async () => {
+  const handleAddToCart = () => {
     if (!isLoggedIn) {
+      toast.error('Please login to add to cart');
       router.push('/login');
       return;
     }
 
-    const userCookie = getCookie('user');
-    const token = getCookie('token');
-    const userId = userCookie ? JSON.parse(userCookie as string)?.id : null;
-
-    if (!userId || !token) {
-      toast.error('Token və ya istifadəçi yoxdur');
+    if (variants.length > 0 && !variant) {
+      toast.error('Please select a color before adding to cart');
       return;
     }
 
-    try {
-      const res = await fetch('http://localhost:3000/wishlist', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          userId,
-          productId: id,
-          variantId: variant?._id,
-        }),
-      });
+    addItem({
+      productId: id,
+      variantId: variant?._id ?? '',
+      name,
+      imageUrl: variant?.imageUrl ?? imageUrl,
+      price: typeof price === 'number' ? price : Number(price),
+      quantity: 1,
+      color: variant?.color?.name,
+      size: variant?.size?.name,
+      stock: variant?.stock,
+    });
 
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message);
-      }
-
-      setIsInWishlist(true);
-      toast.success('Wishlist-ə əlavə olundu');
-    } catch (err: any) {
-      toast.error(err?.message || 'Wishlist xətası');
-    }
+    toast.success('Added to cart');
+    setDrawerOpen(true);
   };
 
   return (
     <>
+      {/* Toast container */}
+      <Toaster position="top-center" reverseOrder={false} />
+
+      {/* Modals */}
       <ProductDetailModal
         open={openQuickView}
         onClose={() => setOpenQuickView(false)}
@@ -172,6 +140,7 @@ const ShopProductsCard: FC<ProductsCardsProps> = ({
       />
       <CartDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
 
+      {/* Card UI */}
       <div className="flex flex-col group">
         <Link href={`/product/${id}`}>
           <div className="relative h-[300px] w-full overflow-hidden cursor-pointer">

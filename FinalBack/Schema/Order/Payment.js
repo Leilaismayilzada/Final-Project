@@ -1,6 +1,5 @@
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 
-// GET /api/payment/session/:id
 const getStripeSession = async (req, res) => {
   try {
     const { id } = req.params;

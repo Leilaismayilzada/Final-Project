@@ -20,7 +20,10 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
   const router = useRouter();
 
   const subtotal = useMemo(() => {
-    return items.reduce((total, item) => total + item.price * item.quantity, 0);
+    return items.reduce((total, item) => {
+      const price = item.price ?? 0;
+      return total + price * item.quantity;
+    }, 0);
   }, [items]);
 
   const handleCheckout = () => {
@@ -71,7 +74,8 @@ const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose }) => {
                     <div className="flex-1">
                       <p className="font-medium text-sm">{item.name}</p>
                       <p className="text-sm text-gray-500">
-                        {item.quantity} × ${item.price.toFixed(2)}
+                        {item.quantity} × $
+                        {item.price ? item.price.toFixed(2) : '0.00'}
                       </p>
                       {(item.color || item.size) && (
                         <p className="text-xs text-gray-400 mt-1">

@@ -57,8 +57,8 @@ const createPaymentSession = async (req, res) => {
       },
 
       success_url:
-        "http://localhost:3002/thank-you?session_id={CHECKOUT_SESSION_ID}",
-      cancel_url: "http://localhost:3002/cart",
+        "http://localhost:3001/thank-you?session_id={CHECKOUT_SESSION_ID}",
+      cancel_url: "http://localhost:3001/cart",
     });
 
     res.status(200).json({ url: session.url });
