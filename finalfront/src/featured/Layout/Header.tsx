@@ -202,6 +202,12 @@ const Header = () => {
                     My Profile
                   </Link>
                   <Link
+                    href="/cart"
+                    className="block px-4 py-2 hover:bg-gray-100"
+                  >
+                    My Carts
+                  </Link>
+                  <Link
                     href="/orders"
                     className="block px-4 py-2 hover:bg-gray-100"
                   >

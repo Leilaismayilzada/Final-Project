@@ -34,7 +34,6 @@ const CheckoutPage = () => {
   }, [items]);
 
   const shippingCost = checkoutInfo?.shipping === 'express' ? 9.99 : 4.99;
-
   const discount = parseFloat(checkoutInfo?.discount || '0');
   const total = subtotal + shippingCost - discount;
 
@@ -49,10 +48,6 @@ const CheckoutPage = () => {
     }
 
     const fullName = `${form.firstName} ${form.lastName}`.trim();
-
-    console.log('Form data:', form);
-    console.log('Full name:', fullName);
-
     const payload = {
       ...checkoutInfo,
       fullName,
@@ -104,10 +99,9 @@ const CheckoutPage = () => {
 
   return (
     <div className="max-w-4xl mx-auto py-10 px-4 grid grid-cols-1 md:grid-cols-2 gap-10">
-      \{' '}
+      {/* LEFT: Shipping Form */}
       <div className="space-y-6">
         <h1 className="text-2xl font-bold">Shipping Information</h1>
-
         <input
           name="email"
           placeholder="Email"
@@ -115,7 +109,6 @@ const CheckoutPage = () => {
           onChange={handleChange}
           className="w-full border p-3 rounded-md"
         />
-
         <div className="grid grid-cols-2 gap-4">
           <input
             name="firstName"
@@ -132,7 +125,6 @@ const CheckoutPage = () => {
             className="border p-3 rounded-md"
           />
         </div>
-
         <input
           name="phone"
           placeholder="Phone Number"
@@ -140,7 +132,6 @@ const CheckoutPage = () => {
           onChange={handleChange}
           className="w-full border p-3 rounded-md"
         />
-
         <input
           name="address"
           placeholder="Street Address"
@@ -148,7 +139,6 @@ const CheckoutPage = () => {
           onChange={handleChange}
           className="w-full border p-3 rounded-md"
         />
-
         <div className="grid grid-cols-2 gap-4">
           <input
             name="city"
@@ -165,7 +155,6 @@ const CheckoutPage = () => {
             className="border p-3 rounded-md"
           />
         </div>
-
         <input
           name="country"
           placeholder="Country"
@@ -174,6 +163,8 @@ const CheckoutPage = () => {
           className="w-full border p-3 rounded-md"
         />
       </div>
+
+      {/* RIGHT: Order Summary */}
       <div className="border rounded-lg p-6 bg-gray-50">
         <h2 className="text-xl font-semibold mb-4">Order Summary</h2>
         <ul className="divide-y text-sm">

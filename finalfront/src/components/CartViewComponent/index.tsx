@@ -1,6 +1,7 @@
 'use client';
 
 import { useCartStore } from '@/store/useCartStore';
+import { useAuthStore } from '@/store/useAuthStore';
 import Image from 'next/image';
 import { Minus, Plus, Trash } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { validateCouponApi } from '@/http/api';
 
 const CartViewComponent = () => {
   const { items, updateQuantity, removeItem } = useCartStore();
+  const { isLoggedIn } = useAuthStore();
   const router = useRouter();
   const [coupon, setCoupon] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
@@ -45,12 +47,18 @@ const CartViewComponent = () => {
   };
 
   const handleCheckout = () => {
+    if (!isLoggedIn) {
+      router.push('/login');
+      return;
+    }
+
     const checkoutData = {
       total: total.toFixed(2),
       shipping: shippingMethod,
       coupon: appliedCoupon,
       discount: discount.toFixed(2),
     };
+
     localStorage.setItem('checkoutInfo', JSON.stringify(checkoutData));
     localStorage.setItem('orderItems', JSON.stringify(items));
 
